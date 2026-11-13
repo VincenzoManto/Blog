@@ -255,6 +255,53 @@
     "created": "2026-07-22T22:41:42-04:00"
   },
   {
+    "number": 400485,
+    "data": "1,3,3,7,6,6,13,21,15,25,18,15,14,14,29,45,31,49,34,27,24,23,23,47,36,31,29,57,43,73,52,42,75,109,72,54,91,129,84,62,103,145,94,69,57,103,75,123,86,68,119,171,112,83,69,125,91,149,104,82,143,205,134",
+    "name": "a(1) = 1; for n > 1: if a(n-1) + n is odd, a(n) = a(n-1) + n else a(n) = (a(n-1) + n)/2.",
+    "comment": [
+      "Consecutive terms repeat when a(n-1) = n and such pairs occur for n = 3, 6, 14, 23, 211, 793, 8190, 8208. The next pair is at n = 62906549.",
+      "The value of a(n)/n appears to be bound between 1 and approximately 3.66. This range is also observed for sequences when a(1) is seeded with integers > 1 (except for initial terms)."
+    ],
+    "link": [
+      "James C. McMahon, <a href=\"/A400485/b400485.txt\">Table of n, a(n) for n = 1..10000</a>",
+      "Vincenzo Manto, <a href=\"/A400485/a400485.png\">a(n) vs n and phase of a(n) graphs</a>"
+    ],
+    "formula": [
+      "Repeating values: when a(n-1) = n, a(n-1) + n = 2n (even), therefore, a(n) = 2n/2 = n. Additionally, when a(n-2) = n + 1, a(n-2) + (n-1) = 2n (even), therefore a(n - 1) = 2n/2 = n."
+    ],
+    "example": [
+      "For n = 2: a(n-1) + n = 1 + 2 = 3 (odd), so a(2) = 3.",
+      "For n = 3: a(n-1) + n = 3 + 3 = 6 (even), so a(3) = 6/2 = 3."
+    ],
+    "mathematica": [
+      "s={1}; Do[If[OddQ[s[[-1]]+n],AppendTo[s,s[[-1]]+n],AppendTo[s,(s[[-1]]+n)/2]],{n,2,63}];s"
+    ],
+    "program": [
+      "(Python)",
+      "def generate_sequence(size, a1=1):",
+      "  a = [0] * (size + 1)",
+      "  a[1] = a1",
+      "  for n in range(2, size + 1):",
+      "    val = a[n - 1] + n",
+      "    if val % 2 != 0:",
+      "      a[n] = val",
+      "    else:",
+      "      a[n] = val // 2",
+      "  return a[1:]",
+      "print(generate_sequence(63))"
+    ],
+    "xref": [
+      "Cf. A006370."
+    ],
+    "keyword": "nonn,easy",
+    "offset": "1,2",
+    "author": "_James C. McMahon_ and _Vincenzo Manto_, Sep 27 2026",
+    "references": 3,
+    "revision": 19,
+    "time": "2026-10-11T20:21:07-04:00",
+    "created": "2026-10-11T20:21:07-04:00"
+  },
+  {
     "number": 393803,
     "data": "0,1,2,5,10,12,13,14,20,22,24,25,26,33,35,36,37,38,42,43,53,69,71,72,73,74,77,88,100,106,113,116,120,121,122,124,137,138,139,142,147,150,151,154,156,157,158,178,184,197,201,203,204,205,206,209,210,211,214,226,228,229",
     "name": "Numbers whose number of nonzero digits is identical in base 2 and 3.",
@@ -469,26 +516,28 @@
     "created": "2026-07-20T00:43:48-04:00"
   },
   {
-    "number": 400485,
-    "data": "1,3,3,7,6,6,13,21,15,25,18,15,14,14,29,45,31,49,34,27,24,23,23,47,36,31,29,57,43,73,52,42,75,109,72,54,91,129,84,62,103,145,94,69,57,103,75,123,86,68,119,171,112,83,69,125,91,149,104,82,143,205,134",
-    "name": "a(1) = 1; for n > 1: if a(n-1) + n is odd, a(n) = a(n-1) + n else a(n) = (a(n-1) + n)/2.",
+    "number": 400113,
+    "data": "1,3,6,1,6,0,3,11,20,5,16,2,5,19,34,9,26,4,7,27,48,13,36,6,9,35,62,17,46,8,11,43,76,21,56,10,13,51,90,25,66,12,15,59,104,29,76,14,17,67,118,33,86,16,19,75,132,37,96,18,21,83,146,41,106,20,23,91,160,45",
+    "name": "a(1) = 1; for n > 1: if a(n-1) is odd, a(n) = a(n-1) + n else a(n) = floor(abs(a(n-1) - n)/2).",
     "comment": [
-      "Consecutive terms repeat when a(n-1) = n and such pairs occur for n = 3, 6, 14, 23, 211, 793, 8190, 8208. The next pair is at n = 62906549.",
-      "The value of a(n)/n appears to be bound between 1 and approximately 3.66. This range is also observed for sequences when a(1) is seeded with integers > 1 (except for initial terms)."
+      "The value of a(n)/n, for n >= 10, appears to be bounded between 1/6 and 7/3.",
+      "It appears that sequences seeded with initial values a(1) > 1 eventually merge into the same trajectory after a finite number of steps."
     ],
     "link": [
-      "James C. McMahon, <a href=\"/A400485/b400485.txt\">Table of n, a(n) for n = 1..10000</a>",
-      "Vincenzo Manto, <a href=\"/A400485/a400485.png\">a(n) vs n and phase of a(n) graphs</a>"
+      "Vincenzo Manto, <a href=\"/A400113/b400113.txt\">Table of n, a(n) for n = 1..10000</a>",
+      "Vincenzo Manto, <a href=\"/A400113/a400113.png\">a(n) vs n and phase of a(n) graphs</a>."
     ],
     "formula": [
-      "Repeating values: when a(n-1) = n, a(n-1) + n = 2n (even), therefore, a(n) = 2n/2 = n. Additionally, when a(n-2) = n + 1, a(n-2) + (n-1) = 2n (even), therefore a(n - 1) = 2n/2 = n."
+      "When a(n-1) is odd, a(n) = a(n-1) + n. When a(n-1) is even, a(n) = floor(abs(a(n-1) - n)/2)."
     ],
     "example": [
-      "For n = 2: a(n-1) + n = 1 + 2 = 3 (odd), so a(2) = 3.",
-      "For n = 3: a(n-1) + n = 3 + 3 = 6 (even), so a(3) = 6/2 = 3."
+      "For n = 2: a(1) is odd (1), so a(2) = 1 + 2 = 3.",
+      "For n = 3: a(2) is odd (3), so a(3) = 3 + 3 = 6.",
+      "For n = 4: a(3) is even (6), so a(4) = abs(6 - 4)/2 = 2/2 = 1.",
+      "For n = 6: a(5) is even (6), so a(6) = abs(6 - 6)/2 = 0."
     ],
     "mathematica": [
-      "s={1}; Do[If[OddQ[s[[-1]]+n],AppendTo[s,s[[-1]]+n],AppendTo[s,(s[[-1]]+n)/2]],{n,2,63}];s"
+      "s={1};Do[If[OddQ[s[[-1]]],AppendTo[s,s[[-1]]+n],AppendTo[s,Quotient[Abs[s[[-1]]-n],2]]],{n,2,70}];s"
     ],
     "program": [
       "(Python)",
@@ -496,24 +545,24 @@
       "  a = [0] * (size + 1)",
       "  a[1] = a1",
       "  for n in range(2, size + 1):",
-      "    val = a[n - 1] + n",
-      "    if val % 2 != 0:",
-      "      a[n] = val",
+      "    prev = a[n - 1]",
+      "    if prev % 2 != 0:",
+      "      a[n] = prev + n",
       "    else:",
-      "      a[n] = val // 2",
+      "      a[n] = abs(prev - n) // 2",
       "  return a[1:]",
-      "print(generate_sequence(63))"
+      "print(generate_sequence(70))"
     ],
     "xref": [
-      "Cf. A006370."
+      "Cf. A400485, A006370."
     ],
-    "keyword": "nonn,easy",
+    "keyword": "nonn,easy,new",
     "offset": "1,2",
-    "author": "_James C. McMahon_ and _Vincenzo Manto_, Sep 27 2026",
+    "author": "_Vincenzo Manto_ and _James C. McMahon_, Oct 17 2026",
     "references": 2,
-    "revision": 19,
-    "time": "2026-10-11T20:21:07-04:00",
-    "created": "2026-10-11T20:21:07-04:00"
+    "revision": 29,
+    "time": "2026-10-29T21:33:06-04:00",
+    "created": "2026-10-29T21:33:06-04:00"
   },
   {
     "number": 390002,
@@ -1233,28 +1282,64 @@
     "created": "2026-08-06T18:07:55-04:00"
   },
   {
-    "number": 400113,
-    "data": "1,3,6,1,6,0,3,11,20,5,16,2,5,19,34,9,26,4,7,27,48,13,36,6,9,35,62,17,46,8,11,43,76,21,56,10,13,51,90,25,66,12,15,59,104,29,76,14,17,67,118,33,86,16,19,75,132,37,96,18,21,83,146,41,106,20,23,91,160,45",
-    "name": "a(1) = 1; for n > 1: if a(n-1) is odd, a(n) = a(n-1) + n else a(n) = floor(abs(a(n-1) - n)/2).",
-    "comment": [
-      "The value of a(n)/n, for n >= 10, appears to be bounded between 1/6 and 7/3.",
-      "It appears that sequences seeded with initial values a(1) > 1 eventually merge into the same trajectory after a finite number of steps."
-    ],
+    "number": 401404,
+    "data": "2,3,6,9,16,17,18,21,30,34,35,42,43,44,55,56,64,65,79,80,81,90,96,106,107,108,109,110,111,121,122,123,124,125,139,140,142,143,144,145,146,166,167,168,177,178,179,184,185,186,201,202,203,204,216,231,255,256,257,258,259,260",
+    "name": "Numbers m such that pi(2*m) is prime, where pi is A000720.",
     "link": [
-      "Vincenzo Manto, <a href=\"/A400113/b400113.txt\">Table of n, a(n) for n = 1..10000</a>",
-      "Vincenzo Manto, <a href=\"/A400113/a400113.png\">a(n) vs n and phase of a(n) graphs</a>."
+      "Vincenzo Manto, <a href=\"/A401404/b401404.txt\">Table of n, a(n) for n = 1..1561</a>",
+      "Vincenzo Manto, <a href=\"/A401404/a401404.png\">a(n) vs n and phase of a(n) graphs</a>"
+    ],
+    "example": [
+      "For n = 2, 2*n = 4, the primes <= 4 are 2 and 3 so pi(4) = 2. Since 2 is prime, 2 is in the sequence.",
+      "For n = 3, 2*3 = 6, the primes <= 6 are 2, 3 and 5 so pi(6) = 3. Since 3 is prime, 3 is in the sequence.",
+      "For n = 4, 2*4 = 8, the primes <= 8 are 2, 3, 5 and 7 so pi(8) = 4. Since 4 is not a prime, 4 is not in the sequence."
+    ],
+    "mathematica": [
+      "Select[Range[300], PrimeQ[PrimePi[2*#]] &] (* _Paolo Xausa_, Nov 04 2026 *)"
+    ],
+    "program": [
+      "(Python)",
+      "from sympy import isprime, primepi",
+      "print([n for n in range(1, 261) if isprime(primepi(2 * n))])"
+    ],
+    "xref": [
+      "Cf. A304483, A000720, A000040, A099802.",
+      "Intersection of A099802 and A000040"
+    ],
+    "keyword": "nonn,new",
+    "offset": "1,1",
+    "author": "_Vincenzo Manto_, Oct 23 2026",
+    "references": 1,
+    "revision": 14,
+    "time": "2026-11-04T17:16:49-05:00",
+    "created": "2026-11-04T15:03:47-05:00"
+  },
+  {
+    "number": 401652,
+    "data": "1,3,6,5,10,9,16,15,24,23,34,33,46,45,60,59,76,75,94,93,114,113,136,135,160,159,186,185,214,213,244,243,276,275,310,309,346,345,384,383,424,423,466,465,510,509,556,555,604,603,654,653,706,705,760,759,816,815,874,873",
+    "name": "a(1) = 1; for n > 1: if a(n-1) is odd, a(n) = a(n-1) + n else a(n) = a(n-1) - 1.",
+    "link": [
+      "Vincenzo Manto, <a href=\"/A401652/b401652.txt\">Table of n, a(n) for n = 1..10000</a>",
+      "Vincenzo Manto, <a href=\"/A401652/a401652.png\">a(n) vs n and phase of a(n) graphs</a>",
+      "<a href=\"/index/Rec#order_05\">Index entries for linear recurrences with constant coefficients</a>, signature (1,2,-2,-1,1)."
     ],
     "formula": [
-      "When a(n-1) is odd, a(n) = a(n-1) + n. When a(n-1) is even, a(n) = floor(abs(a(n-1) - n)/2)."
+      "When a(n-1) is odd, a(n) = a(n-1) + n. When a(n-1) is even, a(n) = a(n-1) - 1.",
+      "From _Jason Yuen_, Nov 07 2026: (Start)",
+      "a(n) = (n^2-2*n+12)/4 if n is even.",
+      "a(n) = (n^2+15)/4 if n is odd and n > 1. (End)",
+      "From _Stefano Spezia_, Nov 07 2026: (Start)",
+      "G.f.: x*(1 + 2*x + x^2 - 5*x^3 + 3*x^5)/((1 - x)^3*(1 + x)^2).",
+      "E.g.f.: ((12 + x + x^2)*cosh(x) + (15 - x + x^2)*sinh(x) - 12*(1 + x))/4. (End)"
     ],
     "example": [
       "For n = 2: a(1) is odd (1), so a(2) = 1 + 2 = 3.",
       "For n = 3: a(2) is odd (3), so a(3) = 3 + 3 = 6.",
-      "For n = 4: a(3) is even (6), so a(4) = abs(6 - 4)/2 = 2/2 = 1.",
-      "For n = 6: a(5) is even (6), so a(6) = abs(6 - 6)/2 = 0."
+      "For n = 4: a(3) is even (6), so a(4) = 6 - 1 = 5.",
+      "For n = 5: a(4) is odd (5), so a(5) = 5 + 5 = 10."
     ],
     "mathematica": [
-      "s={1};Do[If[OddQ[s[[-1]]],AppendTo[s,s[[-1]]+n],AppendTo[s,Quotient[Abs[s[[-1]]-n],2]]],{n,2,70}];s"
+      "s={1};Do[If[OddQ[s[[-1]]],AppendTo[s,s[[-1]]+n],AppendTo[s,s[[-1]]-1]],{n,2,60}];s"
     ],
     "program": [
       "(Python)",
@@ -1266,20 +1351,20 @@
       "    if prev % 2 != 0:",
       "      a[n] = prev + n",
       "    else:",
-      "      a[n] = abs(prev - n) // 2",
+      "      a[n] = prev - 1",
       "  return a[1:]",
-      "print(generate_sequence(70))"
+      "print(generate_sequence(60))"
     ],
     "xref": [
-      "Cf. A400485, A006370."
+      "Cf. A400113, A400485, A006370."
     ],
     "keyword": "nonn,easy,new",
     "offset": "1,2",
-    "author": "_Vincenzo Manto_ and _James C. McMahon_, Oct 17 2026",
+    "author": "_Vincenzo Manto_ and _James C. McMahon_, Nov 01 2026",
     "references": 1,
-    "revision": 29,
-    "time": "2026-10-29T21:33:06-04:00",
-    "created": "2026-10-29T21:33:06-04:00"
+    "revision": 14,
+    "time": "2026-11-12T16:27:59-05:00",
+    "created": "2026-11-12T16:27:59-05:00"
   },
   {
     "number": 394504,
@@ -1447,38 +1532,5 @@
     "revision": 17,
     "time": "2026-08-26T09:43:54-04:00",
     "created": "2026-08-20T17:48:14-04:00"
-  },
-  {
-    "number": 401404,
-    "data": "2,3,6,9,16,17,18,21,30,34,35,42,43,44,55,56,64,65,79,80,81,90,96,106,107,108,109,110,111,121,122,123,124,125,139,140,142,143,144,145,146,166,167,168,177,178,179,184,185,186,201,202,203,204,216,231,255,256,257,258,259,260",
-    "name": "Numbers m such that pi(2*m) is prime, where pi is A000720.",
-    "link": [
-      "Vincenzo Manto, <a href=\"/A401404/b401404.txt\">Table of n, a(n) for n = 1..1561</a>",
-      "Vincenzo Manto, <a href=\"/A401404/a401404.png\">a(n) vs n and phase of a(n) graphs</a>"
-    ],
-    "example": [
-      "For n = 2, 2*n = 4, the primes <= 4 are 2 and 3 so pi(4) = 2. Since 2 is prime, 2 is in the sequence.",
-      "For n = 3, 2*3 = 6, the primes <= 6 are 2, 3 and 5 so pi(6) = 3. Since 3 is prime, 3 is in the sequence.",
-      "For n = 4, 2*4 = 8, the primes <= 8 are 2, 3, 5 and 7 so pi(8) = 4. Since 4 is not a prime, 4 is not in the sequence."
-    ],
-    "mathematica": [
-      "Select[Range[300], PrimeQ[PrimePi[2*#]] &] (* _Paolo Xausa_, Nov 04 2026 *)"
-    ],
-    "program": [
-      "(Python)",
-      "from sympy import isprime, primepi",
-      "print([n for n in range(1, 261) if isprime(primepi(2 * n))])"
-    ],
-    "xref": [
-      "Cf. A304483, A000720, A000040, A099802.",
-      "Intersection of A099802 and A000040"
-    ],
-    "keyword": "nonn,new",
-    "offset": "1,1",
-    "author": "_Vincenzo Manto_, Oct 23 2026",
-    "references": 0,
-    "revision": 14,
-    "time": "2026-11-04T17:16:49-05:00",
-    "created": "2026-11-04T15:03:47-05:00"
   }
 ]
