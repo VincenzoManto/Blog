@@ -88,3 +88,19 @@ By applying an equivalence transformation to the continued fraction, any set of 
 ---
 
 The application of genetic algorithms in symbolic regression shows how the approaches differ when it comes to deductive formal beauty and inductive heuristic efficiency. The examples show that evolutionary techniques do not create new theorems but find new paths through a solution space by using redundant paths. Since these methods optimize only the numeric properties of the equations, making sure the inner geometry leads to convergence, they prove extremely efficient in discovering mathematical relations.
+
+---
+
+## Formal verification in Lean 4
+
+The algebra and the limits in Sections 1 and 2 are formalized in Lean 4 with Mathlib and compile without errors: [EulerGolden.lean](https://github.com/VincenzoManto/Blog/blob/main/lean/EulerGolden.lean).
+
+The file proves:
+
+* the factorization of $P(n)$ and $Q(n)$, and that both vanish at $n = 2$;
+* the reduction of the rational function to $\frac{8n-5}{8n-3}$ for $n \ne 2$;
+* the change of variable $k = 4n - 2$;
+* that $\left(\frac{2k+1}{2k-1}\right)^k \to e$ as $k \to \infty$;
+* that, for $x > 0$, the fixed-point equation $x = 1 + \frac{7}{7 + 7/x}$ is equivalent to $x^2 - x - 1 = 0$, and that its positive solution is exactly $\frac{1 + \sqrt 5}{2}$.
+
+The numerical error at $n = 50$ ($\approx 5.78 \cdot 10^{-6}$) is not part of the formal file.

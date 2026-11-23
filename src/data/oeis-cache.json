@@ -556,7 +556,7 @@
     "xref": [
       "Cf. A400485, A006370."
     ],
-    "keyword": "nonn,easy,new",
+    "keyword": "nonn,easy",
     "offset": "1,2",
     "author": "_Vincenzo Manto_ and _James C. McMahon_, Oct 17 2026",
     "references": 2,
@@ -1306,7 +1306,7 @@
       "Cf. A304483, A000720, A000040, A099802.",
       "Intersection of A099802 and A000040"
     ],
-    "keyword": "nonn,new",
+    "keyword": "nonn",
     "offset": "1,1",
     "author": "_Vincenzo Manto_, Oct 23 2026",
     "references": 1,
