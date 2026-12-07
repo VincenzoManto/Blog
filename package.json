@@ -20,6 +20,7 @@
     "chart.js": "^4.5.1",
     "fast-xml-parser": "^5.8.0",
     "gray-matter": "^4.0.3",
+    "katex": "^0.16.47",
     "pdfkit": "^0.20.2",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0",

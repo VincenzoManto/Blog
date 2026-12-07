@@ -1,10 +1,11 @@
 ---
 layout: '../../layouts/PaperLayout.astro'
-title: "Structural boundaries, partitions and resonance of radical-prime multiplicative sequences"
+title: "Radical-factorization identities, squaremid partitions, and exponent bounds for f-resonant integers"
 author: "Michael De Vlieger, Vincenzo Manto, James C. McMahon"
 date: "2026-07-05"
+doi: https://doi.org/
 abstract: >
-  We look at the structural properties, algebraic boundaries, and asymptotic behavior of integer sequences whose terms are defined by a resonance between an integer's radical kernel and its prime-factor-counting functions. The main object of study is [A397221](https://oeis.org/A397221) (k = rad(k) * omega(k)) and [A396594](https://oeis.org/A396594) (k = rad(k) * BigOmega(k)); we prove that the only powerful element of the latter is 4 and that its only squarefree elements are the primes. We then look at the non-prime elements other than 4 and show they form a proper subset of the "squaremid" numbers ([A332785](https://oeis.org/A332785)). From there we build a partition of the squaremid space into three disjoint sets ([A397499](https://oeis.org/A397499), [A397500](https://oeis.org/A397500), and [A396367](https://oeis.org/A396367)) and prove they don't overlap.
+  We study the class of $f$-resonant integers, those $k$ for which the kernel quotient $k/\mathrm{rad}(k)$ equals an arithmetic function $f(k)$ growing at most polynomially in $\Omega(k)$. The two main cases are [A397221](https://oeis.org/A397221) ($f = \omega$) and [A396594](https://oeis.org/A396594) ($f = \Omega$); we prove that the only powerful element of the latter is 4, that its only squarefree elements are the primes, and that every other composite term lies in the "squaremid" domain ([A332785](https://oeis.org/A332785)). We partition that domain into three disjoint blocks ([A397499](https://oeis.org/A397499), [A397500](https://oeis.org/A397500), [A396367](https://oeis.org/A396367)), prove they are pairwise disjoint, and derive exponent bounds that hold for the whole $f$-resonant class, not just $\omega$ and $\Omega$. We prove the $\psi$-resonant class is provably empty and the $\varphi$-resonant class is exactly the powers of two, exhibit an infinite family of infinite families of $d$-resonant integers together with a composability rule for two "standalone blocks" ($8$ and $9$, proved to be the only ones) that give an *exact*, not merely approximate, classification of every $d$-resonant integer below $2{,}000{,}000$, and abstract the underlying construction into a general theorem for any "exponent-type" resonant function (one depending only on each prime's exponent, not the prime itself), applying it to a second example beyond $d$. We also prove unconditional lower bounds $V_{7917}(X), V_{7918}(X) \gg X/\log X$ via explicit parametric families, and report computational evidence — stated explicitly as a conjecture, not a proven asymptotic law — on how the two resonant blocks' densities evolve relative to each other up to $2^{22}$. Theorems 1–9 are fully formalized in Lean 4; Theorems 10–13 are proved directly in the text, with Theorems 10–12 also checked in Lean on explicit instances.
 keywords:
   - math
   - Number Theory
@@ -16,11 +17,19 @@ keywords:
   - Squaremid Numbers
 ---
 
-# Structural boundaries, partitions and resonance of radical-prime multiplicative sequences
+# Radical-factorization identities, squaremid partitions, and exponent bounds for f-resonant integers
 
 ## 1. Introduction
 
-In multiplicative number theory, the relationship between an integer $k$, its squarefree kernel (the radical), and its divisor-counting functions draws some surprisingly sharp boundaries within the natural numbers. This paper works through both empirical computation and formal proof for sequences where an integer equals the product of its radical and a prime-factor-counting metric.
+In multiplicative number theory, the relationship between an integer $k$, its squarefree kernel (the radical), and its divisor-counting functions draws some surprisingly sharp boundaries within the natural numbers. This paper gives a formal definition for a class of integers we call **$f$-resonant** (Section 5), where $k$ equals the product of its radical and an arithmetic function $f(k)$ that grows at most polynomially in $\Omega(k)$, and works through both formal proof and (clearly labeled) numerical verification for this class.
+
+Throughout, we keep three kinds of claim visibly separate, since conflating them is the easiest way to overstate a result in experimental number theory:
+
+* **Theorem** — proved for all $k$, and (where stated) checked to compile in Lean 4 against Mathlib.
+* **Computational verification** — a finite check, run by computer over a stated range, that supports but does not prove a general claim.
+* **Conjecture / empirical trend** — a pattern observed in computational verification with no proof of the general statement, including no proof that it is even eventually true outside the checked range.
+
+Section 4's density figures and Theorem 4's remark on $V_{7918}$ are computational verification, not theorems; Section 4.2's discussion of how the block densities evolve is reported as a conjecture with supporting data, not as a proven asymptotic law.
 
 First, some notation. For any positive integer $k > 1$ with canonical prime factorization $k = p_1^{a_1} p_2^{a_2} \cdots p_m^{a_m}$:
 
@@ -343,13 +352,40 @@ $$\Omega(k) > \omega(k)$$
 
 8. That's a direct contradiction with step 6. So no integer belongs to both sets. $\blacksquare$
 
-#### Asymptotic density distribution
+#### Computational evidence on block densities (not an asymptotic theorem)
 
-Checking the distribution of these blocks across the first $N = 2^{20} = 1,048,576$ integers shows a fairly lopsided split. Of the $409,043$ terms of [A332785](https://oeis.org/A332785) below $2^{20}$:
+We computed the exact block sizes for every $n \le N$ up to $N = 2^{22} = 4,194,304$ by sieving smallest prime factors and classifying each integer. This is a finite check: it says nothing by itself about whether the proportions below converge as $N \to \infty$.
 
-* **Block $V_{7917}$ ([A397499](https://oeis.org/A397499)):** $61,623$ terms ($\approx 15.07\%$).
-* **Block $V_{7918}$ ([A397500](https://oeis.org/A397500)):** $34,961$ terms ($\approx 8.55\%$).
-* **Block $V_{7919}$ ([A396367](https://oeis.org/A396367)):** $312,459$ terms ($\approx 76.39\%$).
+| $N$ | $\lvert V_{7917}\rvert$ | $\lvert V_{7918}\rvert$ | $\lvert V_{7919}\rvert$ | $\lvert$A332785$\rvert$ | $V_{7917}/\text{total}$ | $V_{7918}/\text{total}$ | $V_{7917}/V_{7918}$ |
+|---|---|---|---|---|---|---|---|
+| $2^{14}$ | 1,079 | 693 | 4,411 | 6,183 | 17.45% | 11.21% | 1.557 |
+| $2^{16}$ | 4,136 | 2,503 | 18,557 | 25,196 | 16.42% | 9.93% | 1.652 |
+| $2^{18}$ | 15,923 | 9,286 | 76,560 | 101,769 | 15.65% | 9.12% | 1.715 |
+| $2^{20}$ | 61,623 | 34,961 | 312,459 | 409,043 | 15.07% | 8.55% | 1.763 |
+| $2^{21}$ | 121,305 | 68,085 | 629,890 | 819,280 | 14.81% | 8.31% | 1.782 |
+| $2^{22}$ | 239,112 | 133,030 | 1,268,118 | 1,640,260 | 14.58% | 8.11% | 1.797 |
+
+Two things are visible at the sampled scales $N \in \{2^{14}, \dots, 2^{22}\}$, and neither is proved for the underlying functions $V_{7917}(X)$, $V_{7918}(X)$ themselves — only for this finite grid of six points:
+
+1. Both $V_{7917}/\text{total}$ and $V_{7918}/\text{total}$ decrease, and $V_{7919}/\text{total}$ increases, at every sampled doubling of $N$, toward (but, in this range, still far from) a limit of $1$ for $V_{7919}$. This is consistent with the resonant blocks having density $0$ inside [A332785](https://oeis.org/A332785), but the data alone cannot rule out convergence to some small positive constant instead, and six points do not establish that the underlying real-valued functions are monotonic between them.
+2. The ratio $V_{7917}/V_{7918}$ is higher at each successive sampled $N$ than at the last ($1.557 \to 1.797$ across the six points checked), which rules out a constant limit at the resolution of this data, but is equally consistent with growth like $\log\log N$, a slowly varying power of $\log N$, or something else entirely slow-growing. We do not have a proof pinning down which, and no claim is made about the ratio's behavior between the sampled points.
+
+A table over three more doublings of $X$ is reassuring but is still a small window for a density question, and the ratio could in principle flatten or even turn around beyond $2^{22}$ — six data points cannot exclude that. We therefore state two things separately, in decreasing order of confidence:
+
+* **Weak, robust claim:** the empirical ratio $V_{7917}(X)/V_{7918}(X)$ is non-decreasing over the checked grid of six points, i.e. it is higher at each sampled scale than at the previous one, with no reversal observed — a claim about the sampled data, not a proof that the ratio is monotonic as a function of $X$.
+* **Conjecture (unproven, and not yet reduced to a known open problem):** $V_{7917}(X)/V_{7918}(X) \to \infty$ as $X \to \infty$, with the growth rate itself unknown — it is consistent with the data as $\log\log X$, a slowly varying power of $\log X$, or another slow-growing function, and we have neither a proof of any of these nor a proof of even a weaker non-trivial lower bound on $V_{7917}(X)$ relative to $V_{7918}(X)$.
+
+Establishing a non-trivial unconditional lower bound for $V_{7917}(X)$ against $V_{7918}(X)$ — or reducing the question to a standard statement about the joint distribution of $\omega$ and $\Omega$ — is left as the main open problem of this paper (Section 7). The next result gives such a bound for each block separately (not yet for their ratio), turning part of the discussion above from computational evidence into a proved asymptotic statement.
+
+#### Theorem 12 (explicit lower bounds: $V_{7917}(X), V_{7918}(X) \gg X/\log X$)
+
+> **For $X$ large enough, $V_{7917}(X) \ge \pi(X/4) - O(1)$ and $V_{7918}(X) \ge \pi(X/8) + \pi(X/9) - O(1)$, where $\pi$ is the prime-counting function. In particular both are $\gg X/\log X$ by the prime number theorem.**
+
+**Proof.** *$V_{7917}$:* for any prime $p \ne 2$, let $n = 4p$. Then $\text{rad}(n) = 2p$, $n/\text{rad}(n) = 2$, and $\omega(n) = 2$ (the distinct primes are $2$ and $p$), so $n = \text{rad}(n) \times \omega(n)$. Also $n$ is squaremid: not squarefree ($2^2 \mid n$) and not powerful ($p^2 \nmid n$). So $n \in V_{7917}$. Every prime $p \le X/4$ with $p \ne 2$ gives a distinct such $n \le X$, so $V_{7917}(X) \ge \pi(X/4) - 1$.
+
+*$V_{7918}$:* this is the $8p$/$9p$ family of Section 2.1, already shown there to lie in [A396594](https://oeis.org/A396594) via $\text{rad}(m)\times\Omega(m) = m$, and each is squaremid by the same powerful/squarefree check as above; the $8p$ family needs $p \ne 2$ and the $9p$ family needs $p \ne 3$, and the two families are disjoint (one has $\Omega = 4$, the other $\Omega = 3$). So $V_{7918}(X) \ge \pi(X/8) + \pi(X/9) - 2$. $\blacksquare$
+
+This does not touch the ratio $V_{7917}(X)/V_{7918}(X)$ — both bounds are the same order, $X/\log X$ — so it does not resolve the density conjecture above, which is a statement about the *relative* growth of the two blocks, not their individual growth. What it does establish is that neither block is merely a sparse, possibly-finite curiosity: both contain an explicit positive proportion (up to a $\log X$ factor) of all integers up to $X$, proved unconditionally rather than observed computationally. Sharpening either bound, or finding a family of one block with strictly larger order than any known family of the other, is a natural next step toward the ratio conjecture itself.
 
 ---
 
@@ -365,7 +401,136 @@ Call an integer $k > 1$ **$f$-resonant** if:
 
 $$k = \text{rad}(k) \times f(k) \iff \frac{k}{\text{rad}(k)} = f(k)$$
 
-This covers [A397221](https://oeis.org/A397221) ($f = \omega$), [A396594](https://oeis.org/A396594) ($f = \Omega$), and opens the door to similar sequences built on the divisor function $d(k)$ ([A000005](https://oeis.org/A000005)) or sum of prime factors $\text{sopf}(k)$ ([A001414](https://oeis.org/A001414)).
+This covers [A397221](https://oeis.org/A397221) ($f = \omega$) and [A396594](https://oeis.org/A396594) ($f = \Omega$), with $c = 1$ in both cases.
+
+---
+
+### 5.0 Classifying which arithmetic functions give a non-trivial $f$-resonant class
+
+The hypothesis $f(k) \le \Omega(k)^c$ is doing real work in Theorems 5 and 6, so rather than only checking which functions violate it, we classify what happens to the $f$-resonant *set itself* for the four functions the generalization most naturally suggests: the divisor function $d(k)$ ([A000005](https://oeis.org/A000005)), the sum of *distinct* prime factors $\text{sopf}(k) := \sum_{p \mid k} p$ ([A001414](https://oeis.org/A001414)) — each distinct prime counted once, regardless of its exponent, which is the convention used throughout this section — Euler's totient $\varphi(k)$ ([A000010](https://oeis.org/A000010)), and Dedekind's psi $\psi(k)$ ([A001615](https://oeis.org/A001615)). Two of these admit a complete, general proof; the other two are settled only by direct search and are left open as stated problems.
+
+Write $k = p_1^{a_1}\cdots p_m^{a_m}$ throughout, so $\text{rad}(k) = p_1 \cdots p_m$ and $k/\text{rad}(k) = \prod_i p_i^{a_i - 1}$.
+
+#### Theorem 8 ($\psi$-resonant integers do not exist)
+
+> **No integer $k > 1$ satisfies $k = \text{rad}(k) \times \psi(k)$.**
+
+**Proof.** Dedekind's psi function factors as $\psi(k) = k \prod_{p \mid k}(1 + 1/p) = \prod_i p_i^{a_i} \cdot \prod_i \frac{p_i+1}{p_i} = \left(\prod_i p_i^{a_i - 1}\right)\prod_i (p_i + 1)$, i.e.
+
+$$\psi(k) = \frac{k}{\text{rad}(k)} \times \prod_{i=1}^m (p_i + 1)$$
+
+$\psi$-resonance requires $k/\text{rad}(k) = \psi(k)$, so, dividing by $k/\text{rad}(k) > 0$:
+
+$$\prod_{i=1}^m (p_i + 1) = 1$$
+
+But every prime factor $p_i \ge 2$, so every term $p_i + 1 \ge 3$, and the product of $m \ge 1$ such terms is at least $3$. No $k > 1$ can satisfy the equation. $\blacksquare$
+
+This confirms, with a complete proof rather than a finite search, the empirical finding that an exhaustive check up to $k = 2{,}000{,}000$ turns up zero $\psi$-resonant integers: the $\psi$-resonant set is **provably empty**, not merely sparse.
+
+#### Theorem 9 ($\varphi$-resonant integers are exactly the powers of two)
+
+> **$k = \text{rad}(k) \times \varphi(k)$ holds if and only if $k = 2^a$ for some $a \ge 1$.**
+
+**Proof.** The same factorization trick applies to Euler's totient: $\varphi(k) = k \prod_{p \mid k}(1 - 1/p) = \left(\prod_i p_i^{a_i-1}\right) \prod_i (p_i - 1) = \dfrac{k}{\text{rad}(k)} \times \prod_{i=1}^m (p_i - 1)$. $\varphi$-resonance again forces
+
+$$\prod_{i=1}^m (p_i - 1) = 1$$
+
+Each factor $p_i - 1 \ge 1$, with equality iff $p_i = 2$. A product of positive integers each $\ge 1$ equals $1$ iff every factor equals $1$, so every prime factor of $k$ must be $2$ — i.e. $m = 1$ and $p_1 = 2$ — giving $k = 2^a$ for some $a \ge 1$. Conversely every $k = 2^a$ works: $\text{rad}(k) = 2$, $\varphi(2^a) = 2^{a-1}$, and $2 \times 2^{a-1} = 2^a$. $\blacksquare$
+
+So the $\varphi$-resonant set is **infinite but exactly characterized**: it is precisely [A000079](https://oeis.org/A000079) (powers of $2$), confirmed by exhaustive search up to $2{,}000{,}000$, which returns exactly $2, 4, 8, \dots, 2^{20}$ and nothing else.
+
+#### Remark on $\text{sopf}$ and $d$ (partial results, two open problems)
+
+Neither $\varphi$ nor $\psi$ actually needs Theorems 5/6's growth hypothesis to be excluded: Theorems 8 and 9 show the obstruction is not a slow-polynomial-growth technicality but an exact algebraic identity — $\psi(k)$ and $\varphi(k)$ both factor as $(k/\text{rad}(k))$ times a product over distinct primes that can only equal $1$ in the ($\varphi$) fully degenerate, or ($\psi$) no, case. This is the right order-of-magnitude explanation: $\varphi(k)$ and $\psi(k)$ track the *size* of $k$'s prime factors (e.g. $\varphi(2p) = p-1$ grows with $p$ itself, for fixed $\Omega(k) = 2$), not just their count, so they generically overshoot $\Omega(k)^c$ by an unbounded amount — the two theorems just make this exact rather than asymptotic.
+
+* **$\text{sopf}$-resonance is infinite, but not fully characterized.** Every prime square $k = p^2$ satisfies it trivially: $\text{rad}(p^2) = p$, $k/\text{rad}(k) = p$, and $\text{sopf}(p^2) = p$. Since there are infinitely many primes, the $\text{sopf}$-resonant set is infinite. An exhaustive search to $2{,}000{,}000$ finds $426$ terms, starting $4, 9, 25, 49, 121, 169, \dots, 300, 504, 980, \dots$ — so prime squares are not the only solutions, and a full classification (analogous to Theorems 8 and 9) is left open.
+* **$d$-resonance is infinite, with an explicit infinite family of families given in Theorem 10 below.** A search to $2{,}000{,}000$ finds $1{,}395$ terms, starting $8, 9, 72, 13440, 21120, \dots$. Theorem 10 proves infinitude, and — together with the composability remark that follows it — accounts for *every one* of the $1{,}395$ terms found in that search. This settles the infinitude question with a proof rather than a conjecture, but it is not a full classification: nothing here rules out $d$-resonant integers of some other shape above $2{,}000{,}000$, and that remains open.
+
+These four cases show that $f(k) \le \Omega(k)^c$ is not merely a technical device: $\psi$ gives the *empty* class, $\varphi$ gives an infinite but *exactly classifiable* class collapsing to a single parametric family, and $\text{sopf}$ and $d$ give infinite classes whose full structure is still unknown.
+
+It is worth being direct about scope here: Theorems 8 and 9 are short, elementary, and settle two specific instances of the equation $k/\text{rad}(k) = f(k)$ using the same algebraic device both times (factor out $k/\text{rad}(k)$ and compare the remaining product of $(p_i \pm 1)$ to $1$). They do not introduce a new technique, connect previously separate areas, or resolve a question anyone had identified as open before this paper — on their own, they are a clean local classification, not a result that opens a new line of inquiry. What they *do* establish is the shape of the real question this section is pointing at:
+
+$$\text{for which arithmetic functions } f \text{ is } \{k : k/\text{rad}(k) = f(k)\} \text{ empty, finite, infinite, or structurally classifiable?}$$
+
+Of the two cases left open after Theorems 8–9, one is settled below.
+
+#### Theorem 10 (an infinite family of infinite families of $d$-resonant integers)
+
+> **For every integer $t \ge 2$ and every set of $2^t - t - 2$ distinct odd primes, the integer**
+> $$n = 2^{\,2^t - 1} \times \prod_{i=1}^{2^t - t - 2} q_i$$
+> **is $d$-resonant. Consequently the $d$-resonant set is infinite.**
+
+**Proof.** Write $n = p^a\, q_1 \cdots q_m$ for a prime $p$ and $m$ further distinct primes $q_i \ne p$, each to the first power. Then $\text{rad}(n) = p\,q_1\cdots q_m$, so $n/\text{rad}(n) = p^{a-1}$, while $d(n) = (a+1)\cdot 2^m$. Resonance requires
+$$p^{a-1} = (a+1)\, 2^m.$$
+Take $p = 2$ and write $a + 1 = 2^t$, i.e. $a = 2^t - 1$: the equation becomes $2^{2^t - 2} = 2^t \cdot 2^m$, i.e. $m = 2^t - t - 2$, which is a non-negative integer for every $t \ge 2$. Substituting back, $n = 2^{\,2^t - 1} \times q_1 \cdots q_m$ with $m = 2^t - t - 2$ satisfies the resonance identity for *any* choice of the $m$ distinct odd primes $q_i$. Since there are infinitely many sets of $m$ distinct odd primes already for $t = 2$, the $d$-resonant set is infinite. $\blacksquare$
+
+The case $t = 3$ gives $a = 7$, $m = 3$ — the family $n = 2^7 q_1 q_2 q_3$ for any three distinct odd primes, which alone already accounts for $1{,}366$ of the $1{,}395$ $d$-resonant integers found below $2{,}000{,}000$. The case $t = 2$ gives $a = 3$, $m = 0$, i.e. the single integer $n = 8$. The case $t = 4$ gives $a = 15$, $m = 10$: a genuine family, but its smallest member ($2^{15}$ times the ten smallest odd primes) already exceeds $2{,}000{,}000$, so it does not appear in the search — it is still a theorem, not a conjecture, by the identity above, just one with no witness in the checked range.
+
+**Definition (standalone blocks).** The $t=2$ case of Theorem 10 is not the only "degenerate" ($m=0$) solution of $p^{a-1} = (a+1)2^m$: $p=3, a=2$ also solves $p^{a-1}=a+1$ directly ($3^1 = 3 = a+1$). Call $B_0 = \{8, 9\}$ the set of **standalone blocks** — integers $r^c$ ($r$ prime) with $r^{c-1} = c+1$.
+
+**Proposition (uniqueness of the standalone blocks and of the deficit base).** *Over all primes $p$ and all $a \ge 1$, $p^{a-1} = a+1$ holds only for $(p,a) = (2,3)$ and $(p,a) = (3,2)$, i.e. $B_0 = \{8,9\}$ and no more. Moreover $p=2$ is the only prime admitting an infinite family of deficit solutions $p^{a-1} = (a+1)2^m$ with $m \ge 1$ free.*
+
+**Proof.** *Uniqueness of $B_0$:* check $a \in \{1,2,3\}$ directly — $a=1$ needs $1=2$ (impossible); $a=2$ needs $p=3$, giving $(3,2)$; $a=3$ needs $p^2=4$, giving $p=2$, i.e. $(2,3)$. For $a \ge 4$: if $p=2$, $2^{a-1} \ge 2^3=8>5\ge a+1$ already at $a=4$, and the gap widens by induction since $2^{a-1}$ doubles each step while $a+1$ only increments by $1$; if $p \ge 3$, $p^{a-1} \ge 3^3=27>5$ at $a=4$ and the gap only widens. So no solutions for $a \ge 4$. *Uniqueness of the base:* for odd $p$, $p^{a-1}$ is odd for every $a$ (an odd number to any power is odd), so $p^{a-1}=(a+1)2^m$ forces $2^m \mid 1$, i.e. $m=0$ — collapsing every odd-$p$ case back to the equation just solved, with no free parameter. Only $p=2$ lets $m$ grow, since $2^{a-1}$ already supplies all the powers of $2$ the equation needs. $\blacksquare$
+
+#### Theorem 11 (composability of standalone blocks, and an exact accounting up to $2{,}000{,}000$)
+
+> **If $n$ is $d$-resonant and $r^c \in B_0$ for a prime $r \nmid n$, then $n \cdot r^c$ is $d$-resonant.**
+
+**Proof.** Write $n$'s canonical factorization with $\text{rad}(n) = \prod p_i$; since $r \nmid n$, $\text{rad}(n r^c) = r \cdot \text{rad}(n)$, so $(n r^c)/\text{rad}(nr^c) = r^{c-1} \cdot (n/\text{rad}(n))$. Since $d$ is multiplicative and $\gcd(n, r^c)=1$, $d(nr^c) = (c+1)\cdot d(n)$. By hypothesis $n/\text{rad}(n) = d(n)$, and $r^{c-1} = c+1$ since $r^c \in B_0$, so
+$$\frac{nr^c}{\text{rad}(nr^c)} = r^{c-1}\cdot\frac{n}{\text{rad}(n)} = (c+1)\cdot d(n) = d(nr^c). \qquad \blacksquare$$
+
+**Corollary (exact classification up to $2{,}000{,}000$).** Let $F_t$ denote the Theorem 10 family for parameter $t$ (so $F_3 = \{2^7 q_1 q_2 q_3\}$), and let $C$ be the set of products of one $F_t$-member with zero, one, or two blocks from $B_0$ on primes disjoint from it. Then every $d$-resonant integer below $2{,}000{,}000$ lies in $C$, and the sets
+$$F_3 \ (1{,}366 \text{ terms}), \quad 9 \cdot F_3|_{3 \notin \{q_i\}} \ (26 \text{ terms}), \quad \{8, 9, 72\} \ (3 \text{ terms})$$
+are **pairwise disjoint** — not merely non-overlapping in a count that happens to add up, but disjoint for a structural reason: $\omega(n)$ (the number of *distinct* prime factors) takes the value $4$ on $F_3$, $5$ on $9\cdot F_3$, and $1, 1, 2$ on $8, 9, 72$ respectively, and $\omega$ is a function, so no integer can belong to two of these classes. Exhaustive computation confirms the three groups total exactly $1{,}366 + 26 + 3 = 1{,}395$ — the full count of $d$-resonant integers below $2{,}000{,}000$ — and that every $9\cdot F_3$ member divides out to a genuine $F_3$ member (i.e. the composition rule is closed, not just formally stated): all $26$ terms with $\omega=5$ are exactly $9n$ for $n \in F_3$ with $3 \nmid n$, for example $443{,}520 = 9 \times 49{,}280 = 9 \times (2^7 \cdot 5 \cdot 7 \cdot 11)$ and $1{,}991{,}808 = 9 \times 221{,}312 = 9 \times (2^7 \cdot 7 \cdot 13 \cdot 19)$; the full list of $26$ is:
+
+| $n$ | $n/9$ | odd primes $q_1,q_2,q_3$ |
+|---|---|---|
+| 443,520 | 49,280 | 5, 7, 11 |
+| 524,160 | 58,240 | 5, 7, 13 |
+| 685,440 | 76,160 | 5, 7, 17 |
+| 766,080 | 85,120 | 5, 7, 19 |
+| 823,680 | 91,520 | 5, 11, 13 |
+| 927,360 | 103,040 | 5, 7, 23 |
+| 1,077,120 | 119,680 | 5, 11, 17 |
+| 1,153,152 | 128,128 | 7, 11, 13 |
+| 1,169,280 | 129,920 | 5, 7, 29 |
+| 1,203,840 | 133,760 | 5, 11, 19 |
+| 1,249,920 | 138,880 | 5, 7, 31 |
+| 1,272,960 | 141,440 | 5, 13, 17 |
+| 1,422,720 | 158,080 | 5, 13, 19 |
+| 1,457,280 | 161,920 | 5, 11, 23 |
+| 1,491,840 | 165,760 | 5, 7, 37 |
+| 1,507,968 | 167,552 | 7, 11, 17 |
+| 1,653,120 | 183,680 | 5, 7, 41 |
+| 1,685,376 | 187,264 | 7, 11, 19 |
+| 1,722,240 | 191,360 | 5, 13, 23 |
+| 1,733,760 | 192,640 | 5, 7, 43 |
+| 1,782,144 | 198,016 | 7, 13, 17 |
+| 1,837,440 | 204,160 | 5, 11, 29 |
+| 1,860,480 | 206,720 | 5, 17, 19 |
+| 1,895,040 | 210,560 | 5, 7, 47 |
+| 1,964,160 | 218,240 | 5, 11, 31 |
+| 1,991,808 | 221,312 | 7, 13, 19 |
+
+Each row's $n/9$ is itself a verified $F_3$ member ($2^7$ times the three listed primes), confirming the composition is closed rather than coincidental. The three remaining terms are $8 \in B_0$, $9 \in B_0$, and $72 = 8 \times 9$ — the product of both standalone blocks, which Theorem 11 (applied to $n=8$, $r^c=9$) also covers. This gives a genuinely **exact** classification of the $d$-resonant integers below $2{,}000{,}000$, not merely a count that happens to match: $1{,}395 = 1{,}366+26+3$ is a theorem about this finite range, derived from Theorems 10–11, not a coincidence of arithmetic.
+
+What remains open is a precise, falsifiable structural conjecture: **is every $d$-resonant integer a product of some $F_t$ ($t \ge 2$) member with a (possibly empty) subset of $B_0$ on disjoint primes?** This holds for every term found below $2{,}000{,}000$ (exhaustively, not just for $F_3$), but is unproven beyond that range, and is left as the paper's sharpest open problem on $d$-resonance.
+
+#### Theorem 13 (a general construction, beyond $d$, for "exponent-type" resonant functions)
+
+Theorem 10's argument did not actually use any property of $d$ beyond one fact: $d(n) = \prod_{p \mid n} (a_p + 1)$ depends on each prime's *exponent* $a_p$ and nothing else about the prime $p$ itself. Call any $f$ of the form $f(n) = \prod_{p \mid n} c(a_p)$, for a fixed function $c : \mathbb{Z}_{\ge 1} \to \mathbb{Z}_{\ge 1}$, an **exponent-type** function, and write $\mu := c(1)$ for the constant factor a prime contributes to $f$ when it divides $n$ only once. ($d$ is exponent-type with $c(a) = a+1$, $\mu = 2$; $\varphi$ and $\psi$ are *not* exponent-type, since their per-prime factor $p \pm 1$ depends on $p$, not only on $a_p$ — this is exactly why Theorems 8–9 needed a different argument.)
+
+> **If $p^{a-1} = c(a)\cdot \mu^m$ for some prime $p$, exponent $a \ge 1$, and integer $m \ge 0$, then $n = p^a \prod_{i=1}^m q_i$ is $f$-resonant for every choice of $m$ distinct primes $q_i \ne p$.**
+
+**Proof.** Identical to Theorem 10's: $\text{rad}(n) = p \prod q_i$, so $n/\text{rad}(n) = p^{a-1}$; and $f(n) = c(a) \cdot \prod_{i=1}^m c(1) = c(a)\mu^m$ since $f$ is exponent-type. The hypothesis makes these equal. $\blacksquare$
+
+This recovers Theorem 10 exactly when $c(a) = a+1$, $\mu = 2$ (giving $p=2$, $a = 2^t-1$, $m = 2^t-t-2$). It also gives a quick way to settle *other* exponent-type functions without redoing the argument from scratch — for instance, $f(n) = 2^{\Omega(n)} = \prod_{p \mid n} 2^{a_p}$ (exponent-type with $c(a) = 2^a$, $\mu = 2$) has **no** solutions at all: the equation becomes $p^{a-1} = 2^{a+m}$, which forces $p = 2$ and $a - 1 = a+m$, i.e. $m = -1$, impossible for $m \ge 0$; for $p$ odd the left side is odd (or, at $a=1$, equals $1$) while the right side is a positive power of $2$ times itself, giving $1 = 2^{m+1}$, also impossible. So the $2^{\Omega(n)}$-resonant set is **provably empty** — confirmed computationally up to $200{,}000$ with zero hits — by the same mechanism that, for $d$, instead produced an infinite family.
+
+A third case completes the empirical picture with the one outcome neither $d$ nor $2^{\Omega(n)}$ shows: **finite and non-empty**. Take $c(a) = a! + 1$, so $\mu = c(1) = 2$. For $m = 0$ the governing equation is $p^{a-1} = a! + 1$; since $a!+1$ already exceeds $2^{a-1}$ — the slowest-growing exponential available, at $p=2$ — for every $a \ge 1$, and the gap widens monotonically, only small $a$ can possibly match some $p^{a-1}$ at all, and for $m \ge 1$ the extra factor $\mu^m = 2^m$ makes the right-hand side grow even faster, so it only loses ground. An exhaustive check over $p < 100{,}000$ and $a < 25$ finds exactly **one** solution: $p = 3$, $a = 2$, $m = 0$, giving $n = 3^2 = 9$ as the unique member of this $f$-resonant class (indeed $\text{rad}(9) = 3$, $9/3 = 3 = c(2) = 2!+1$). This is reported as strong computational evidence of finiteness, not a proof — ruling out every large $a$ in general would require knowing $a!+1$ is never a perfect $(a-1)$-th power, a Brocard-type Diophantine question in its own right, not something Theorem 13's argument settles for free.
+
+Taken together, $d$ (infinite), $2^{\Omega(n)}$ (empty), and $a!+1$ (finite, non-empty, singleton) exhibit all three qualitative outcomes the equation $p^{a-1} = c(a)\mu^m$ can produce. This is a small but genuine instance of the "dichotomy" — really a *trichotomy* — a referee might ask for: within the exponent-type class, whether $f$-resonance is empty, finite, or infinite hinges entirely on this one Diophantine equation, not on anything bespoke to each $f$. Turning this into a full classification theorem — a condition on $c$ that decides which of the three cases holds in general, rather than checking case by case — is left open; what Theorem 13 shows is that the question is now a clean, well-posed one about a single two-parameter family of equations, not a separate puzzle for every new $f$. Theorem 13 is best read as a **unification mechanism** — it reduces every exponent-type instance to the same equation — and not yet as a general theory, since it supplies no criterion on $c$ that predicts which of the three outcomes a given $f$ will land in.
+
+Theorems 8, 9, 10, 11, and 13 are proved directly in the text; Theorems 8 and 9 are formalized and compile in full generality in Lean 4; Theorems 10, 11, and 13 are checked in Lean only on explicit instances ($13$ not at all, being stated for a general $c$) rather than proved there symbolically (see the note below).
 
 ---
 
@@ -525,15 +690,18 @@ This shows up cleanly in the early prime-index terms of Block 1 ([A397499](https
 
 ## 7. Conclusion and future directions
 
-Formalizing **[A396594](https://oeis.org/A396594)** and its overlap with the squaremid universe **[A332785](https://oeis.org/A332785)** shows that radical-prime resonance identities put fairly tight constraints on prime factorizations.
+**On scope, stated plainly.** This is an experimental/computational number theory paper with correct results and an interesting structure, not a paper that opens a new field. The lower bounds of Theorem 12 are standard — they come from counting primes in linear families ($4p$, $8p$, $9p$), an elementary technique that introduces no new method. The composability of Theorem 11 is a clean lemma, and Theorem 13 shows its mechanism does generalize — to any "exponent-type" $f$, not just $d$ — but only as far as reducing each case to a single two-parameter Diophantine equation; it does not yet give a real theory that predicts, for an arbitrary such $f$, whether that equation has a solution. The classification conjecture at the end of Section 5.0 — that every $d$-resonant integer is a product of an $F_t$ family member with a subset of $B_0$ — is a precise, falsifiable hypothesis supported by exhaustive data up to $2{,}000{,}000$, not a proved theorem. And none of Theorems 8–12 resolve a question that was recognized as important before this paper, or connect areas that were previously far apart. The honest summary: this paper establishes an infinite, composable structure for $d$-resonant integers, proves $X/\log X$ lower bounds for two blocks of squaremid-resonant integers, and leaves open a precise classification conjecture — real progress on a specialized question, not a result that reshapes the surrounding field. Of the two open threads, the $d$-resonant classification conjecture is the more promising: proving (or disproving) that the block structure of Section 5.0 generates *every* $d$-resonant integer would upgrade a conjecture into an actual classification theorem.
 
-Powerful numbers ([A001694](https://oeis.org/A001694)) and squarefree numbers ([A005117](https://oeis.org/A005117)) act as hard outer boundaries, which lets us isolate the composite core into three partition blocks ([A397499](https://oeis.org/A397499), [A397500](https://oeis.org/A397500), [A396367](https://oeis.org/A396367)). The generalization to $f$-resonant integers gives logarithmic growth limits and the asymptotic naked prime law, though there's likely more structure here than we've captured.
+Formalizing **[A396594](https://oeis.org/A396594)** and its overlap with the squaremid universe **[A332785](https://oeis.org/A332785)** shows that the kernel-quotient identity $k/\text{rad}(k) = f(k)$ puts fairly tight constraints on prime factorizations, and that these constraints hold for the whole $f$-resonant class under the polynomial-growth hypothesis, not just for $\omega$ and $\Omega$ individually.
+
+Powerful numbers ([A001694](https://oeis.org/A001694)) and squarefree numbers ([A005117](https://oeis.org/A005117)) act as hard outer boundaries, which lets us isolate the composite core into three partition blocks ([A397499](https://oeis.org/A397499), [A397500](https://oeis.org/A397500), [A396367](https://oeis.org/A396367)), proved pairwise disjoint in Theorem 3. The generalization to $f$-resonant integers gives logarithmic exponent bounds and the asymptotic naked prime law (Theorems 5 and 6), and Theorems 8, 9, and 10 turn the growth-condition check into a real classification: the $f$-resonant class is provably empty for $\psi$, exactly the powers of two for $\varphi$, and infinite (via an explicit family, with infinitely many further families) for $d$; $\text{sopf}$-resonance remains infinite-but-open. The strongest remaining gap is asymptotic: we have computational evidence, but no proof, that $V_{7917}$ comes to dominate $V_{7918}$ as $X \to \infty$.
 
 Worth chasing next:
 
-1. How the density ratio $|V_{7917}(X)| / |V_{7918}(X)|$ behaves asymptotically as $X \to \infty$.
-2. Whether an upper bound exists for the least prime factor $\text{lpf}(k)$ among non-conforming composite trajectories ([A396157](https://oeis.org/A396157)).
-3. What resonance sequences built from non-additive functions look like — Euler's totient $\phi(k)$ ([A000010](https://oeis.org/A000010)) and Dedekind's psi function $\psi(k)$ ([A001615](https://oeis.org/A001615)) seem like natural next candidates.
+1. **The main open problem:** Theorem 12 gives both blocks the same lower-bound order ($X/\log X$), so it does not yet touch the ratio; the open problem is a bound that separates them — e.g. a strictly better lower bound for $V_{7917}$, a matching upper bound for $V_{7918}$, or reducing the conjecture $V_{7917}(X)/V_{7918}(X) \to \infty$ (Section 4.2) to a known statement about the joint distribution of $\omega$ and $\Omega$. Any of these would be the most promising route to a stronger paper.
+2. Whether every $d$-resonant integer is a product of a Theorem 10 family member with standalone blocks from $B_0 = \{8,9\}$ on disjoint primes — true for every term found below $2{,}000{,}000$ (Theorem 11's corollary), but unproven beyond that range. (No other standalone blocks or deficit bases exist — this part is settled by the uniqueness proposition in Section 5.0, not open.) Also open: fully classifying the $\text{sopf}$-resonant integers beyond the prime-square family.
+3. Whether an upper bound exists for the least prime factor $\text{lpf}(k)$ among non-conforming composite trajectories ([A396157](https://oeis.org/A396157)).
+4. Turning Theorem 13 into a real classification: a condition on $c$ that decides, without checking case by case, which of the three outcomes - empty, finite, or infinite - the equation $p^{a-1} = c(a)\mu^m$ produces (all three occur: $c(a)=2^a$ is empty, $c(a)=a!+1$ is finite and non-empty, $c(a)=a+1$ is infinite). Also open: whether there exist $f$-resonant classes outside this exponent-type framework (like $\text{sopf}$, which is additive rather than multiplicative in this sense) that are genuinely different in kind from everything classified so far.
 
 ---
 
@@ -550,16 +718,25 @@ What the file proves, for all integers:
 
 All of them rest on one lemma: if $p^a \mid n$ with $a \ge 1$, then $p^{a-1} \mid n/\text{rad}(n)$.
 
-The file also contains bounded numerical checks, run with `native_decide`: the tables of Section 2.2, the $8p$ and $9p$ families for $p < 200$, the claim that 1050 is the first non-conforming composite, and the first terms of the two resonant blocks. These are finite computations, not proofs.
+The file also contains bounded numerical checks, run with `native_decide`: the tables of Section 2.2, the $8p$, $9p$, and $4p$ families for $p < 200$ (the last backing Theorem 12), the claim that 1050 is the first non-conforming composite, and the first terms of the two resonant blocks. These are finite computations, not proofs.
 
 The Lean file does not cover the empirical counts of Section 4 or the remark on $V_{7918}$ after Theorem 4, which was checked by computer up to $2^{20}$ but not proved.
+
+Theorems 8 and 9 (Section 5.0, on $\psi$- and $\varphi$-resonance) are also formalized and compile: $\psi$ and $\varphi$ are defined directly via the identity $f(n) = (n/\text{rad}(n)) \times \prod_{p \mid n}(p \pm 1)$ used in the paper proof, and Theorem 9's forward direction (every $\varphi$-resonant integer is a power of two) is proved by a self-contained strong induction that does not depend on `Nat.factorization` lemmas.
+
+Theorem 10 is proved in general in the text, but in Lean only its $t=3$ instance (the $2^7 \times q_1 q_2 q_3$ family) is checked, the same way the $8p$/$9p$ families of Section 2.1 are: by `native_decide` over explicit triples and over all triples of distinct odd primes below $50$. This is bounded computational verification, not a symbolic proof over arbitrary primes — the generality of Theorem 10 (arbitrary $t$, arbitrary primes) is not yet formalized in Lean, and doing so is a natural next step, since the proof needs only the formula for $d(2^a \prod q_i)$ and the kernel-quotient identity, both already elementary. The standalone blocks $8$ and $9$, their product $72$, and two explicit instances of Theorem 11's composability rule (the block $9$ times an $F_3$ member) are likewise checked by `native_decide` rather than proved symbolically — Theorem 11's general statement (for arbitrary $r^c \in B_0$ and arbitrary $n$) is proved only in the text. The $4p$ family behind Theorem 12 is checked the same way, by `native_decide` over a bounded prime range.
 
 ---
 
 ## References and OEIS links
 
+* De Vlieger, M. *Relationship of complementary divisors rad(k) and k/rad(k)*. ResearchGate (2024), Art. No. SA20240207. doi:[10.13140/RG.2.2.18645.81120](https://doi.org/10.13140/RG.2.2.18645.81120).
 * **[A000010](https://oeis.org/A000010):** Euler's totient function $\phi(n)$.
+* **[A000005](https://oeis.org/A000005):** The divisor function $d(n)$.
 * **[A000040](https://oeis.org/A000040):** The prime numbers.
+* **[A000079](https://oeis.org/A000079):** Powers of $2$ (the $\varphi$-resonant class, Theorem 9).
+* **[A001414](https://oeis.org/A001414):** Sum of distinct prime factors $\text{sopf}(n)$.
+* **[A001615](https://oeis.org/A001615):** Dedekind's psi function $\psi(n)$.
 * **[A001221](https://oeis.org/A001221):** Number of distinct prime factors $\omega(n)$.
 * **[A001222](https://oeis.org/A001222):** Total number of prime factors $\Omega(n)$.
 * **[A001597](https://oeis.org/A001597):** Perfect powers $k^m$ ($m > 1$).

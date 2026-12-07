@@ -14,7 +14,7 @@ keywords:
   - Political Science
 ---
 
-A while back, a friend of mine, [Riccardo Dal Cero](https://orcid.org/0009-0003-1308-0230), asked me something that sounded deceptively simple: did a dataset exist that, for every country and year, told you whether that country was at war? He needed it for a historical/political analysis — something clean, tabular, that he could work with without having to reconstruct everything by hand from Wikipedia or scattered sources.
+A while back, a friend of mine, [Riccardo Dal Cero](https://orcid.org/0009-0003-1308-0230), asked me something that sounded deceptively simple: did a dataset exist that, for every country and year, told you whether that country was at war? He needed it for a historical/political analysis: something clean, tabular, that he could work with without having to reconstruct everything by hand from Wikipedia or scattered sources.
 
 The short answer was: I don't know. There are academic datasets (COW, UCDP), but they're often partially paywalled, awkward to normalize, limited in temporal coverage, or licensed in unclear ways. The long answer became **HistWarDB**.
 
@@ -22,7 +22,7 @@ The short answer was: I don't know. There are academic datasets (COW, UCDP), but
 
 Wikidata already holds a huge amount of information about historical conflicts: typed entities, relations, start and end dates, participants. The problem is that it's a massive, noisy graph: peacekeeping missions labeled ambiguously, military exercises that pop up as "conflicts," historical states that change names or die and are reborn under different entities (the German Empire, the Qing dynasty, the Kingdom of Montenegro...). Querying Wikidata via SPARQL over a multi-century range, on top of that, means running straight into the public endpoint's query limits.
 
-So the job wasn't "download a dataset" — it was building a pipeline that would:
+So the job wasn't "download a dataset", it was building a pipeline that would:
 
 1. Reliably query Wikidata across a 326-year span (1700–2026).
 2. Filter out noise (peacekeeping missions, military exercises, non-state actors) without throwing away real signal.
@@ -31,11 +31,11 @@ So the job wasn't "download a dataset" — it was building a pipeline that would
 
 ## The architecture
 
-I split the project into three independently testable layers — a deliberate choice meant to allow a full test suite without ever having to hit live Wikidata:
+I split the project into three independently testable layers, a deliberate choice meant to allow a full test suite without ever having to hit live Wikidata:
 
-- **`query.py`** — pure functions that build the SPARQL query text, splitting the time range into 25-year chunks to stay under Wikidata's limits.
-- **`core.py` (fetch)** — the network layer, with an injectable `requests`-like session: tests swap in a fake session instead of touching the real network.
-- **`core.py` (clean)** — parsing, anti-noise filtering (excluding `wd:Q35349` for peacekeeping, `wd:Q1151430` for military exercises, non-state actors), anachronism checks, and construction of the country × year grid.
+- **`query.py`**: pure functions that build the SPARQL query text, splitting the time range into 25-year chunks to stay under Wikidata's limits.
+- **`core.py` (fetch)**: the network layer, with an injectable `requests`-like session, so tests can swap in a fake session instead of touching the real network.
+- **`core.py` (clean)**: parsing, anti-noise filtering (excluding `wd:Q35349` for peacekeeping, `wd:Q1151430` for military exercises, non-state actors), anachronism checks, and construction of the country × year grid.
 
 This separation of I/O, query construction, and cleaning logic is what makes the whole thing reproducible: given the same Wikidata snapshot, the pipeline always returns the same output, and it's all verifiable with pytest without depending on the live service being up.
 
@@ -56,7 +56,7 @@ france_uk_wars = gwd(countries=["France", "United Kingdom"], view="long", only_i
 gwd.plot_heatmap(top_n=15, from_year=1800, to_year=2026).show()
 ```
 
-Every view (`long`, `binary`, `names`, `list`, `countries`, `conflicts`) respects the same filters — countries, date range, `only_in_war`, keyword — so you can move from an aggregate analysis to a binary matrix ready for plotting without rewriting the query.
+Every view (`long`, `binary`, `names`, `list`, `countries`, `conflicts`) respects the same filters (countries, date range, `only_in_war`, keyword), so you can move from an aggregate analysis to a binary matrix ready for plotting without rewriting the query.
 
 | View | Returns |
 |---|---|
@@ -69,9 +69,9 @@ Every view (`long`, `binary`, `names`, `list`, `countries`, `conflicts`) respect
 
 ## What came out of it
 
-The result is a dataset with **326 years** of coverage, built from 25-year SPARQL chunks, **6 analytical views**, an MIT license, and a full test suite that doesn't require live access to Wikidata to run. It's open source, published on [GitHub](https://github.com/VincenzoManto/HistWarDB), with an interactive demo available [here](https://vincenzomanto.github.io/HistWarDB/).
+The result is a dataset with 326 years of coverage, built from 25-year SPARQL chunks, 6 analytical views, an MIT license, and a full test suite that doesn't require live access to Wikidata to run. It's open source, published on [GitHub](https://github.com/VincenzoManto/HistWarDB), with an interactive demo available [here](https://vincenzomanto.github.io/HistWarDB/).
 
-What started as a favor — "I need a country/year/war CSV" — turned into a small data engineering project with a three-layer pipeline, automated tests, and a formal academic citation:
+What started as a favor, "I need a country/year/war CSV", turned into a small data engineering project with a three-layer pipeline, automated tests, and a formal academic citation:
 
 ```bibtex
 @software{histwardb2026,
@@ -82,4 +82,4 @@ What started as a favor — "I need a country/year/war CSV" — turned into a sm
 }
 ```
 
-If there's a moral here, it's the usual one: a friend's "simple" request is often the best way to discover that a seemingly solved problem (surely there's a dataset for everything?) actually isn't, and that building the right tool — clean, tested, reproducible — ends up being worth more than the single CSV that was asked for in the first place.
+If there's a moral here, it's the usual one: a friend's "simple" request is often the best way to discover that a seemingly solved problem (surely there's a dataset for everything?) actually isn't, and that building the right tool, clean, tested, reproducible, ends up being worth more than the single CSV that was asked for in the first place.

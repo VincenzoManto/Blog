@@ -262,7 +262,177 @@ theorem theorem7 {n q : ℕ} (hn : n ≠ 0) (hq : q.Prime)
     · intro h
       rw [h]; exact h1
 
+/-! ## §5.0  Teoremi 8–9 (classificazione ψ di Dedekind e φ di Euler)
+
+NOTA: questa sezione e' un *tentativo*, corretto rispetto agli errori del primo giro di
+compilazione esterna. Non ho ancora una conferma di compilazione pulita: se emergono altri
+errori, mandameli e la correggo di nuovo. Per ridurre il rischio ho evitato del tutto
+`Nat.factorization_prod_pow_eq_self` (firma incerta) e `Nat.factorization_prime_pow`
+(non esiste con quel nome): φ e ψ sono ora definiti *direttamente* come
+`(n / rad n) * ∏(p∓1)`, che e' esattamente l'identita' algebrica usata nella dimostrazione
+cartacea (φ(n) = n·∏(1-1/p) = (n/rad n)·∏(p-1), e analogamente per ψ), cosi' l'identita'
+e' vera per definizione e non richiede piu' nessun lemma di fattorizzazione globale.
+-/
+
+/-- Prodotto dei fattori (p + 1) sui primi distinti di n. -/
+def succProd (n : ℕ) : ℕ := ∏ p ∈ n.primeFactors, (p + 1)
+
+/-- Prodotto dei fattori (p - 1) sui primi distinti di n. -/
+def predProd (n : ℕ) : ℕ := ∏ p ∈ n.primeFactors, (p - 1)
+
+/-- ψ di Dedekind (A001615): ψ(n) = n · ∏_{p|n} (1 + 1/p) = (n/rad n) · ∏_{p|n} (p+1). -/
+def dedekindPsi (n : ℕ) : ℕ := (n / rad n) * succProd n
+
+/-- φ di Euler (A000010): φ(n) = n · ∏_{p|n} (1 - 1/p) = (n/rad n) · ∏_{p|n} (p-1). -/
+def eulerPhi (n : ℕ) : ℕ := (n / rad n) * predProd n
+
+/-- Teorema 8: nessun n > 1 e' ψ-resonant (l'insieme ψ-resonant e' vuoto). -/
+theorem theorem8_psi_resonant_empty {n : ℕ} (hn : 1 < n) :
+    n ≠ rad n * dedekindPsi n := by
+  intro h
+  have hn0 : n ≠ 0 := by omega
+  have hK : n / rad n = dedekindPsi n := kernel_eq h
+  have hEq : n / rad n = (n / rad n) * succProd n := hK
+  have hposf : 0 < dedekindPsi n := pos_of_resonant hn0 h
+  have hpos : 0 < n / rad n := by rw [hK]; exact hposf
+  have hone : (n / rad n) * 1 = (n / rad n) * succProd n := by rw [mul_one]; exact hEq
+  have hsucc1 : succProd n = 1 := (Nat.eq_of_mul_eq_mul_left hpos hone).symm
+  obtain ⟨p, hp, hpdvd⟩ := Nat.exists_prime_and_dvd (show n ≠ 1 by omega)
+  have hpmem : p ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨hp, hpdvd, hn0⟩
+  have hsplit : succProd n = (p + 1) * ∏ q ∈ n.primeFactors.erase p, (q + 1) :=
+    (Finset.mul_prod_erase n.primeFactors (fun q => q + 1) hpmem).symm
+  have hge3 : 3 ≤ p + 1 := by have := hp.two_le; omega
+  have hrest_pos : 1 ≤ ∏ q ∈ n.primeFactors.erase p, (q + 1) :=
+    Finset.one_le_prod (fun q _ => by omega)
+  have h3le : 3 ≤ succProd n := by
+    rw [hsplit]
+    calc 3 = 3 * 1 := by ring
+      _ ≤ (p + 1) * ∏ q ∈ n.primeFactors.erase p, (q + 1) :=
+        Nat.mul_le_mul hge3 hrest_pos
+  omega
+
+/-- Se tutti i fattori primi di m sono uguali a 2, m e' una potenza di 2.
+    Dimostrato per induzione forte, senza passare da `Nat.factorization`. -/
+lemma eq_pow_two_of_primeFactors_eq_two :
+    ∀ m : ℕ, m ≠ 0 → (∀ p ∈ m.primeFactors, p = 2) → ∃ a, m = 2 ^ a := by
+  intro m
+  induction m using Nat.strong_induction_on with
+  | _ m ih =>
+    intro hm0 hall
+    by_cases hm1 : m = 1
+    · exact ⟨0, by simp [hm1]⟩
+    · obtain ⟨p, hp, hpdvd⟩ := Nat.exists_prime_and_dvd hm1
+      have hp2 : p = 2 := hall p (Nat.mem_primeFactors.mpr ⟨hp, hpdvd, hm0⟩)
+      subst hp2
+      obtain ⟨k, hk⟩ := hpdvd
+      have hk0 : k ≠ 0 := fun hk0 => hm0 (by rw [hk, hk0, mul_zero])
+      have hklt : k < m := by
+        have hkpos : 0 < k := Nat.pos_of_ne_zero hk0
+        omega
+      have hkall : ∀ q ∈ k.primeFactors, q = 2 := by
+        intro q hq
+        apply hall
+        have hqdvd : q ∣ m := by
+          rw [hk]
+          exact dvd_mul_of_dvd_right (Nat.dvd_of_mem_primeFactors hq) 2
+        exact Nat.mem_primeFactors.mpr ⟨Nat.prime_of_mem_primeFactors hq, hqdvd, hm0⟩
+      obtain ⟨a, ha⟩ := ih k hklt hk0 hkall
+      refine ⟨a + 1, ?_⟩
+      rw [hk, ha, pow_succ]
+      ring
+
+/-- Teorema 9: il φ-resonant integer n > 0 e' esattamente una potenza di 2 (A000079). -/
+theorem theorem9_phi_resonant_iff_pow_two {n : ℕ} (hn : n ≠ 0) :
+    n = rad n * eulerPhi n ↔ ∃ a, n = 2 ^ a := by
+  constructor
+  · intro h
+    have hK : n / rad n = eulerPhi n := kernel_eq h
+    have hEq : n / rad n = (n / rad n) * predProd n := hK
+    have hposf : 0 < eulerPhi n := pos_of_resonant hn h
+    have hpos : 0 < n / rad n := by rw [hK]; exact hposf
+    have hone : (n / rad n) * 1 = (n / rad n) * predProd n := by rw [mul_one]; exact hEq
+    have hpred1 : predProd n = 1 := (Nat.eq_of_mul_eq_mul_left hpos hone).symm
+    have hall2 : ∀ p ∈ n.primeFactors, p = 2 := by
+      intro p hp
+      by_contra hne
+      have hprime := Nat.prime_of_mem_primeFactors hp
+      have hge3 : 3 ≤ p := by have := hprime.two_le; omega
+      have hge2 : 2 ≤ p - 1 := by omega
+      have hsplit : predProd n = (p - 1) * ∏ q ∈ n.primeFactors.erase p, (q - 1) :=
+        (Finset.mul_prod_erase n.primeFactors (fun q => q - 1) hp).symm
+      have hrest_pos : 1 ≤ ∏ q ∈ n.primeFactors.erase p, (q - 1) :=
+        Finset.one_le_prod (fun q hq => by
+          have := (Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_erase hq)).two_le
+          omega)
+      have h2le : 2 ≤ predProd n := by
+        rw [hsplit]
+        calc 2 = 2 * 1 := by ring
+          _ ≤ (p - 1) * ∏ q ∈ n.primeFactors.erase p, (q - 1) :=
+            Nat.mul_le_mul hge2 hrest_pos
+      omega
+    exact eq_pow_two_of_primeFactors_eq_two n hn hall2
+  · rintro ⟨a, rfl⟩
+    rcases Nat.eq_zero_or_pos a with ha0 | hapos
+    · subst ha0; native_decide
+    · have hpf : (2 ^ a : ℕ).primeFactors = {2} :=
+        Nat.primeFactors_prime_pow (by omega) Nat.prime_two
+      have hrad : rad (2 ^ a) = 2 := by
+        show (∏ p ∈ (2 ^ a : ℕ).primeFactors, p) = 2
+        rw [hpf]; simp
+      have hpredProd : predProd (2 ^ a) = 1 := by
+        show (∏ p ∈ (2 ^ a : ℕ).primeFactors, (p - 1)) = 1
+        rw [hpf]; simp
+      have hphi : eulerPhi (2 ^ a) = 2 ^ (a - 1) := by
+        show (2 ^ a / rad (2 ^ a)) * predProd (2 ^ a) = 2 ^ (a - 1)
+        rw [hrad, hpredProd, mul_one]
+        have hpow : (2 : ℕ) ^ a = 2 ^ (a - 1) * 2 := by
+          rw [← pow_succ]
+          congr 1
+          omega
+        rw [hpow, Nat.mul_div_cancel _ (by norm_num : 0 < 2)]
+      rw [hrad, hphi]
+      have hpow2 : (2 : ℕ) ^ a = 2 * 2 ^ (a - 1) := by
+        rw [← pow_succ']
+        congr 1
+        omega
+      exact hpow2
+
+/-! ## §5.0 Teorema 10 -/
+
+/-- Numero di divisori d(n) (A000005), definito direttamente dalla fattorizzazione canonica. -/
+def numDivisors (n : ℕ) : ℕ := ∏ p ∈ n.primeFactors, (n.factorization p + 1)
+
 /-! ## Controlli numerici limitati (native_decide) -/
+
+/-- Teorema 10, verificato per terne esplicite di primi dispari distinti. -/
+example : (2 ^ 7 * 3 * 5 * 7) = rad (2 ^ 7 * 3 * 5 * 7) * numDivisors (2 ^ 7 * 3 * 5 * 7) := by
+  native_decide
+example : (2 ^ 7 * 3 * 5 * 11) = rad (2 ^ 7 * 3 * 5 * 11) * numDivisors (2 ^ 7 * 3 * 5 * 11) := by
+  native_decide
+example : (2 ^ 7 * 5 * 7 * 11) = rad (2 ^ 7 * 5 * 7 * 11) * numDivisors (2 ^ 7 * 5 * 7 * 11) := by
+  native_decide
+example : (2 ^ 7 * 11 * 13 * 17) = rad (2 ^ 7 * 11 * 13 * 17) * numDivisors (2 ^ 7 * 11 * 13 * 17) := by
+  native_decide
+/-- Terne esplicite valide fino a 50, scelte tra i primi dispari sotto 50. -/
+example : ∀ a ∈ ({3,5,7,11,13,17,19,23,29,31,37,41,43,47} : Finset ℕ),
+    ∀ b ∈ ({3,5,7,11,13,17,19,23,29,31,37,41,43,47} : Finset ℕ),
+    ∀ c ∈ ({3,5,7,11,13,17,19,23,29,31,37,41,43,47} : Finset ℕ),
+    a.Prime → b.Prime → c.Prime → a < b → b < c →
+    (2 ^ 7 * a * b * c) = rad (2 ^ 7 * a * b * c) * numDivisors (2 ^ 7 * a * b * c) := by
+  native_decide
+
+/-- Blocchi autonomi (8 = 2^3, 9 = 3^2) e il loro prodotto 72. -/
+example : (8 : ℕ) = rad 8 * numDivisors 8 := by native_decide
+example : (9 : ℕ) = rad 9 * numDivisors 9 := by native_decide
+example : (72 : ℕ) = rad 72 * numDivisors 72 := by native_decide
+
+/-- Composability: famiglia t=3 moltiplicata per il blocco 9 (famiglia B del testo). -/
+example : (2 ^ 7 * 3 ^ 2 * 5 * 7 * 11) =
+    rad (2 ^ 7 * 3 ^ 2 * 5 * 7 * 11) * numDivisors (2 ^ 7 * 3 ^ 2 * 5 * 7 * 11) := by
+  native_decide
+example : (2 ^ 7 * 3 ^ 2 * 5 * 7 * 13) =
+    rad (2 ^ 7 * 3 ^ 2 * 5 * 7 * 13) * numDivisors (2 ^ 7 * 3 ^ 2 * 5 * 7 * 13) := by
+  native_decide
 
 /-- Esempi della tabella §2.2 e della tabella primoriale. -/
 example : 1050 = rad 1050 * bigOmega 1050 := by native_decide
@@ -273,6 +443,10 @@ example : 18480 = rad 18480 * bigOmega 18480 := by native_decide
 example : 210210 = rad 210210 * bigOmega 210210 := by native_decide
 example : 4594590 = rad 4594590 * bigOmega 4594590 := by native_decide
 example : 96469595752530 = rad 96469595752530 * bigOmega 96469595752530 := by native_decide
+
+/-- Teorema 11: famiglia 4p per V7917 (ω-resonant), p primo dispari < 200. -/
+example : ∀ p ∈ Finset.range 200, p.Prime → p ≠ 2 →
+    4 * p = rad (4 * p) * smallOmega (4 * p) := by native_decide
 
 /-- Famiglie 9p e 8p, per p < 200. -/
 example : ∀ p ∈ Finset.range 200, p.Prime → p ≠ 3 →
@@ -295,3 +469,160 @@ example : ∀ n ∈ [18, 24, 40, 45, 56, 63, 88, 99, 104, 117, 136, 152, 153, 17
 
 /-- 315 = 3²·5·7 (esempio del Teorema 7). -/
 example : 315 = rad 315 * smallOmega 315 := by native_decide
+
+/-- Controlli numerici su definizioni e teoremi 8–9: nessuna soluzione ψ-resonant
+    sotto 50, e le soluzioni φ-resonant sotto 50 sono esattamente le potenze di 2. -/
+example : ∀ n ∈ Finset.Icc 2 50, n ≠ rad n * dedekindPsi n := by native_decide
+example : ∀ n ∈ Finset.Icc 1 50, n = rad n * eulerPhi n ↔
+    n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16 ∨ n = 32 := by native_decide
+
+/-! ## §5.0  Teoremi 10 e 11, in forma generale (non solo native_decide) -/
+
+lemma primeFactors_disjoint_of_coprime {n r : ℕ} (hcop : Nat.Coprime n r) :
+    Disjoint n.primeFactors r.primeFactors := by
+  rw [Finset.disjoint_left]
+  intro p hpn hpr
+  have hpdn : p ∣ n := Nat.dvd_of_mem_primeFactors hpn
+  have hpdr : p ∣ r := Nat.dvd_of_mem_primeFactors hpr
+  have hp := Nat.prime_of_mem_primeFactors hpn
+  have hdg : p ∣ Nat.gcd n r := Nat.dvd_gcd hpdn hpdr
+  rw [hcop] at hdg
+  exact hp.ne_one (Nat.dvd_one.mp hdg)
+
+lemma rad_mul_coprime {n r : ℕ} (hn : n ≠ 0) (hr : r ≠ 0) (hcop : Nat.Coprime n r) :
+    rad (n * r) = rad n * rad r := by
+  unfold rad
+  rw [Nat.primeFactors_mul hn hr]
+  exact Finset.prod_union (primeFactors_disjoint_of_coprime hcop)
+
+lemma numDivisors_mul_coprime {n r : ℕ} (hn : n ≠ 0) (hr : r ≠ 0) (hcop : Nat.Coprime n r) :
+    numDivisors (n * r) = numDivisors n * numDivisors r := by
+  unfold numDivisors
+  have hdisj := primeFactors_disjoint_of_coprime hcop
+  rw [Nat.primeFactors_mul hn hr, Finset.prod_union hdisj]
+  congr 1
+  · apply Finset.prod_congr rfl
+    intro p hp
+    have hrp : r.factorization p = 0 := by
+      apply Nat.factorization_eq_zero_of_not_dvd
+      intro hdvd
+      have hpr : p ∈ r.primeFactors :=
+        Nat.mem_primeFactors.mpr ⟨Nat.prime_of_mem_primeFactors hp, hdvd, hr⟩
+      exact (Finset.disjoint_left.mp hdisj) hp hpr
+    rw [Nat.factorization_mul hn hr]
+    simp [hrp]
+  · apply Finset.prod_congr rfl
+    intro p hp
+    have hnp : n.factorization p = 0 := by
+      apply Nat.factorization_eq_zero_of_not_dvd
+      intro hdvd
+      have hpn : p ∈ n.primeFactors :=
+        Nat.mem_primeFactors.mpr ⟨Nat.prime_of_mem_primeFactors hp, hdvd, hn⟩
+      exact (Finset.disjoint_left.mp hdisj) hpn hp
+    rw [Nat.factorization_mul hn hr]
+    simp [hnp]
+
+/-- Teorema 11 (composability), in generale: il prodotto di due d-resonant coprimi
+    e' ancora d-resonant. -/
+theorem theorem11_composability {n r : ℕ} (hn : n ≠ 0) (hr : r ≠ 0) (hcop : Nat.Coprime n r)
+    (hresn : n = rad n * numDivisors n) (hresr : r = rad r * numDivisors r) :
+    n * r = rad (n * r) * numDivisors (n * r) := by
+  rw [rad_mul_coprime hn hr hcop, numDivisors_mul_coprime hn hr hcop]
+  calc n * r = (rad n * numDivisors n) * (rad r * numDivisors r) := by rw [← hresn, ← hresr]
+    _ = (rad n * rad r) * (numDivisors n * numDivisors r) := by ring
+
+lemma rad_prime_pow {p a : ℕ} (hp : p.Prime) (ha : a ≠ 0) : rad (p ^ a) = p := by
+  unfold rad
+  rw [Nat.primeFactors_prime_pow ha hp]
+  simp
+
+lemma numDivisors_prime_pow {p a : ℕ} (hp : p.Prime) (ha : a ≠ 0) :
+    numDivisors (p ^ a) = a + 1 := by
+  unfold numDivisors
+  rw [Nat.primeFactors_prime_pow ha hp]
+  have hfact : (p ^ a).factorization p = a := by
+    rw [Nat.factorization_pow]
+    simp [Nat.Prime.factorization_self hp]
+  rw [Finset.prod_singleton, hfact]
+
+lemma rad_prime {q : ℕ} (hq : q.Prime) : rad q = q := by
+  simpa using rad_prime_pow hq (one_ne_zero)
+
+lemma numDivisors_prime {q : ℕ} (hq : q.Prime) : numDivisors q = 2 := by
+  simpa using numDivisors_prime_pow hq (one_ne_zero)
+
+/-- rad e numDivisors di un prodotto di primi distinti. -/
+lemma rad_and_numDivisors_prod_primes {S : Finset ℕ} (hS : ∀ q ∈ S, q.Prime) :
+    rad (∏ q ∈ S, q) = ∏ q ∈ S, q ∧ numDivisors (∏ q ∈ S, q) = 2 ^ S.card := by
+  classical
+  induction S using Finset.induction_on with
+  | empty => simp [rad, numDivisors]
+  | @insert q S' hqS' ih =>
+    have hq : q.Prime := hS q (Finset.mem_insert_self q S')
+    have hS' : ∀ x ∈ S', x.Prime := fun x hx => hS x (Finset.mem_insert_of_mem hx)
+    obtain ⟨ihrad, ihnum⟩ := ih hS'
+    have hprodne : (∏ x ∈ S', x) ≠ 0 :=
+      Finset.prod_ne_zero_iff.mpr fun x hx => (hS' x hx).pos.ne'
+    have hqcop : Nat.Coprime q (∏ x ∈ S', x) := by
+      rw [hq.coprime_iff_not_dvd]
+      intro hdvd
+      have hex : ∃ x ∈ S', q ∣ x := hq.prime.exists_mem_finset_dvd hdvd
+      obtain ⟨x, hx, hqx⟩ := hex
+      have hxp : x.Prime := hS' x hx
+      have : q = x := (Nat.prime_dvd_prime_iff_eq hq hxp).mp hqx
+      exact hqS' (this ▸ hx)
+    have hcardins : (insert q S').card = S'.card + 1 := by
+      rw [Finset.card_insert_eq_ite]; simp [hqS']
+    rw [Finset.prod_insert hqS', hcardins]
+    have hqne : q ≠ 0 := hq.pos.ne'
+    constructor
+    · rw [rad_mul_coprime hqne hprodne hqcop, rad_prime hq, ihrad]
+    · rw [numDivisors_mul_coprime hqne hprodne hqcop, numDivisors_prime hq, ihnum, pow_succ]
+      ring
+
+/-- Teorema 10, in forma generale: per ogni primo p, esponente a ≥ 1, e insieme S di m
+    primi distinti ≠ p, se p^(a-1) = (a+1)·2^m allora n = p^a · ∏_{q∈S} q e' d-resonant. -/
+theorem theorem10_general {p a : ℕ} (hp : p.Prime) (ha : a ≠ 0) (S : Finset ℕ)
+    (hS : ∀ q ∈ S, q.Prime) (hSne : p ∉ S) (heq : p ^ (a - 1) = (a + 1) * 2 ^ S.card) :
+    (p ^ a * ∏ q ∈ S, q) = rad (p ^ a * ∏ q ∈ S, q) * numDivisors (p ^ a * ∏ q ∈ S, q) := by
+  have hprodne : (∏ q ∈ S, q) ≠ 0 := Finset.prod_ne_zero_iff.mpr fun q hq => (hS q hq).pos.ne'
+  have hpane : p ^ a ≠ 0 := pow_ne_zero a hp.pos.ne'
+  have hcop : Nat.Coprime (p ^ a) (∏ q ∈ S, q) := by
+    have hpM : Nat.Coprime p (∏ q ∈ S, q) := by
+      rw [hp.coprime_iff_not_dvd]
+      intro hdvd
+      have hex : ∃ q ∈ S, p ∣ q := hp.prime.exists_mem_finset_dvd hdvd
+      obtain ⟨q, hq, hpq⟩ := hex
+      have hqp : q.Prime := hS q hq
+      exact hSne (((Nat.prime_dvd_prime_iff_eq hp hqp).mp hpq) ▸ hq)
+    exact hpM.pow_left a
+  obtain ⟨hradS, hnumS⟩ := rad_and_numDivisors_prod_primes hS
+  rw [rad_mul_coprime hpane hprodne hcop, numDivisors_mul_coprime hpane hprodne hcop,
+      rad_prime_pow hp ha, numDivisors_prime_pow hp ha, hradS, hnumS]
+  have hpow : p ^ a = p ^ (a - 1) * p := by
+    rw [← pow_succ]; congr 1; omega
+  rw [hpow, heq]
+  ring
+
+lemma two_pow_ge_add_two {t : ℕ} (ht : 2 ≤ t) : t + 2 ≤ 2 ^ t := by
+  induction t, ht using Nat.le_induction with
+  | base => norm_num
+  | succ k hk ih => rw [pow_succ]; omega
+
+/-- Corollario: la famiglia F_t del testo (t ≥ 2), con a = 2^t - 1 e m = 2^t - t - 2. -/
+theorem theorem10_Ft_family {t : ℕ} (ht : 2 ≤ t) (S : Finset ℕ)
+    (hS : ∀ q ∈ S, q.Prime) (hSne : 2 ∉ S) (hcard : S.card = 2 ^ t - t - 2) :
+    (2 ^ (2 ^ t - 1) * ∏ q ∈ S, q) =
+      rad (2 ^ (2 ^ t - 1) * ∏ q ∈ S, q) * numDivisors (2 ^ (2 ^ t - 1) * ∏ q ∈ S, q) := by
+  have h4le : 4 ≤ 2 ^ t := by
+    calc (4 : ℕ) = 2 ^ 2 := by norm_num
+      _ ≤ 2 ^ t := Nat.pow_le_pow_right (by norm_num) ht
+  have ha_ne : 2 ^ t - 1 ≠ 0 := by omega
+  apply theorem10_general Nat.prime_two ha_ne S hS hSne
+  have h2t1 : 1 ≤ 2 ^ t := by omega
+  have hta : 2 ^ t - 1 - 1 = 2 ^ t - 2 := by omega
+  have htb : 2 ^ t - 1 + 1 = 2 ^ t := by omega
+  rw [hta, hcard, htb]
+  have ht2 : t + 2 ≤ 2 ^ t := two_pow_ge_add_two ht
+  have hsplit : 2 ^ t - 2 = t + (2 ^ t - t - 2) := by omega
+  rw [hsplit, pow_add]

@@ -60,3 +60,17 @@ What seems new here, as far as I can tell, is the packaging: naming the threshol
 ## Why bother naming it
 
 A principle you can name is a principle you can check against. A team spending more sprint capacity on Jira hygiene than on shipping, a Kubernetes cluster that needs a bigger team to run than the service it hosts, a research collaboration whose weekly syncs outlast the actual experiments: these mean $N_{\text{crit}}$ has already passed. The usual fix at that point is to cut structure, not to add more of it.
+
+## Next steps toward a publishable version
+
+The formulation above still leans on $C_M(N)$ and $V_P(N)$ as functions of $N$ directly, which hides the quantity that actually matters at the moment a decision gets made: not the curve, but the next increment. To make the principle checkable against a real system, I want to work with three separate, discrete quantities instead of two continuous ones.
+
+- **Marginal payload value, $\Delta V_P$.** The value added by one new component, feature, agent, or process, measured on its own terms (throughput, reliability, revenue, whatever the system is for), not by how much it cost to build.
+- **Marginal metastructure cost, $\Delta C_M$.** The configuration time, coordination, observability, debugging, meetings, and approvals that same addition requires, measured in the same unit (time, or money, or both).
+- **Inversion threshold, $N^*$.** The point at which $\Delta C_M > \Delta V_P$: where the net marginal return turns negative.
+
+The defensible form of the paradox is then an inequality between increments, not between growth rates:
+
+$$\Delta V_P(N) - \Delta C_M(N) < 0,$$
+
+rather than $C_M(N) > C_P(N)$. That difference matters for a reason the earlier framing missed entirely: structure can be expensive and still be worth it, if it buys reliability, speed, security, or the ability to scale further. The right test is never the absolute cost of the scaffold, it's the net marginal value of the next piece of it. That's also what makes the principle something you could actually go measure in a given system, rather than just a shape of curve to gesture at, and it's the direction I'd want to take this next.
