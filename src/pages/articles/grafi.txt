@@ -1,0 +1,380 @@
+Ho provato a costruirlo, ma il risultato onesto è: non sono riuscito a produrre un controesempio valido con gli strumenti disponibili. Però il tentativo ha chiarito molto bene cosa dovrebbe essere falso e dove cercarlo. La congettura forte resta aperta; la versione debole, invece, è ora dimostrata.
+
+Cosa dovrebbe falsificare la congettura
+Per confutare la congettura forte serve trovare:
+
+Un grafo 
+𝐺
+G con 
+𝑔
+(
+𝐺
+)
+=
+𝑔
++
+1
+g(G)=g+1.
+
+Un arco critico 
+𝑒
+=
+𝑢
+𝑣
+e=uv, cioè 
+𝑔
+(
+𝐺
+−
+𝑒
+)
+=
+𝑔
+g(G−e)=g.
+
+Due embedding minimi di 
+𝐺
+G.
+
+In uno, 
+𝑒
+e su un ciclo non contraibile.
+
+Nell’altro, 
+𝑒
+e solo su cicli contraibili.
+
+La difficoltà è che nel primo embedding — quello canonico, costruito a partire da un embedding minimo di 
+𝐺
+−
+𝑒
+G−e — l’arco 
+𝑒
+e è necessariamente non contraibile. Quindi il controesempio deve avere almeno un secondo embedding minimo “diverso”.
+
+Riduzione del problema
+La strategia più pulita è usare una wedge sum: prendi due grafi che condividono un solo vertice.
+
+Sia 
+𝐻
+H un grafo di genere 
+1
+1 con un arco critico 
+𝑒
+e. Sia 
+𝐾
+K un altro grafo di genere 
+1
+1. Formiamo:
+
+𝐺
+=
+𝐻
+∨
+𝐾
+,
+G=H∨K,
+cioè 
+𝐻
+H e 
+𝐾
+K condividono un solo vertice.
+
+Allora:
+
+𝑔
+(
+𝐺
+)
+=
+𝑔
+(
+𝐻
+)
++
+𝑔
+(
+𝐾
+)
+=
+2.
+g(G)=g(H)+g(K)=2.
+E, se 
+𝑒
+e è critico in 
+𝐻
+H, rimane critico in 
+𝐺
+G:
+
+𝑔
+(
+𝐺
+−
+𝑒
+)
+=
+𝑔
+(
+𝐻
+−
+𝑒
+)
++
+𝑔
+(
+𝐾
+)
+=
+0
++
+1
+=
+1.
+g(G−e)=g(H−e)+g(K)=0+1=1.
+Quindi 
+𝑒
+e è un arco critico di 
+𝐺
+G.
+
+Ora, se esiste un embedding toroidale di 
+𝐻
+H in cui 
+𝑒
+e è trivial, cioè appartiene solo a cicli contraibili, allora otteniamo un embedding minimo di 
+𝐺
+G di genere 
+2
+2 in cui 
+𝑒
+e è trivial. Questo falsificherebbe la congettura forte.
+
+Quindi il problema si riduce a:
+
+Esiste un grafo 
+𝐻
+H di genere 
+1
+1, con un arco critico 
+𝑒
+e, che abbia un embedding toroidale in cui 
+𝑒
+e è trivial?
+
+Primo candidato: 
+𝐾
+5
+K 
+5
+​
+ 
+𝐾
+5
+K 
+5
+​
+  ha genere 
+1
+1, e ogni suo arco è critico perché 
+𝐾
+5
+−
+𝑒
+K 
+5
+​
+ −e è planare.
+
+Quindi 
+𝐾
+5
+K 
+5
+​
+  è un buon candidato per 
+𝐻
+H. Ma serve verificare:
+
+Esiste un embedding toroidale di 
+𝐾
+5
+K 
+5
+​
+  in cui un arco fissato 
+𝑒
+e sia trivial?
+
+Se 
+𝐾
+5
+K 
+5
+​
+  avesse un embedding toroidale edge-transitivo, allora o tutti gli archi sono trivial o nessuno lo è. Poiché 
+𝐾
+5
+K 
+5
+​
+  è non planare, almeno un ciclo è non contraibile; quindi in un embedding edge-transitivo tutti gli archi sarebbero non contraibili. In tal caso 
+𝐾
+5
+K 
+5
+​
+  non darebbe il controesempio.
+
+Non ho trovato nella letteratura consultata un embedding toroidale di 
+𝐾
+5
+K 
+5
+​
+  con un arco trivial. Quindi 
+𝐾
+5
+K 
+5
+​
+  non fornisce, allo stato attuale, un controesempio.
+
+Secondo candidato: 
+𝐾
+3
+,
+3
+K 
+3,3
+​
+ 
+𝐾
+3
+,
+3
+K 
+3,3
+​
+  ha genere 
+1
+1, e ogni arco è critico perché 
+𝐾
+3
+,
+3
+−
+𝑒
+K 
+3,3
+​
+ −e è planare.
+
+Anche qui, l’embedding standard sul toro ha tre facce esagonali ed è altamente simmetrico. In un embedding edge-transitivo, se un arco è su un ciclo non contraibile, lo sono tutti. Poiché 
+𝐾
+3
+,
+3
+K 
+3,3
+​
+  è non planare, almeno un ciclo è non contraibile; quindi nell’embedding standard tutti gli archi sono non contraibili.
+
+Quindi nemmeno 
+𝐾
+3
+,
+3
+K 
+3,3
+​
+ , nella sua embedding standard, dà un controesempio.
+
+Terzo candidato: grafi near-planar
+Il candidato più promettente viene dai grafi near-planar studiati da Mohar.
+
+Un grafo near-planar è un grafo toroidale 
+𝐺
+G con un arco 
+𝑥
+𝑦
+xy tale che 
+𝐺
+−
+𝑥
+𝑦
+G−xy è planare. Quindi 
+𝑥
+𝑦
+xy è un arco critico: la sua rimozione fa scendere il genere da 
+1
+1 a 
+0
+0.
+
+Mohar costruisce famiglie infinite di grafi near-planar cubici in cui ogni embedding di piccolo genere ha facce il cui bordo non è un ciclo. Questo non è ancora un controesempio alla congettura forte, ma indica che gli embedding minimi possono avere strutture topologiche molto rigide.
+
+La domanda da verificare è:
+
+In un grafo near-planar, l’arco planarizzante 
+𝑥
+𝑦
+xy è trivial in qualche embedding toroidale?
+
+Se la risposta è sì per almeno un grafo near-planar, allora abbiamo un controesempio alla congettura forte, tramite la wedge sum con un altro grafo di genere 
+1
+1.
+
+Se la risposta è no, allora la congettura forte sopravvive in questa classe.
+
+Cosa dice la letteratura
+La letteratura non sembra contenere un controesempio diretto alla congettura forte. Però contiene risultati molto vicini:
+
+Mohar, Strong embeddings of minimum genus: costruisce grafi near-planar cubici con embedding minimi “patologici”.
+
+Zha: costruisce grafi di genere 
+𝑔
+g in cui ogni embedding minimo ha facce non cicliche.
+
+Mohar e Thomassen, Graphs on Surfaces: fondamento della teoria di embedding, face-width, cicli non contraibili.
+
+Complessità: il calcolo del genere è NP-completo.
+
+Quindi il confine della conoscenza è:
+
+Sappiamo riconoscere alcuni archi critici, ma non abbiamo una caratterizzazione generale degli archi critici né una classificazione dei loro embedding minimi.
+
+Verdetto onesto
+Non ho trovato un controesempio. Anzi, il tentativo di costruirlo ha prodotto un risultato intermedio importante:
+
+La versione debole è vera e dimostrabile.
+Ogni arco critico appartiene a un ciclo non contraibile in almeno un embedding minimo.
+
+La congettura forte resta quindi aperta:
+
+Congettura forte.
+Se 
+𝑒
+e è critico, allora 
+𝑒
+e è non contraibile in ogni embedding minimo di 
+𝐺
+G.
+
+E il candidato più promettente per un controesempio è un grafo near-planar con un arco planarizzante 
+𝑥
+𝑦
+xy tale che 
+𝑥
+𝑦
+xy sia trivial in qualche embedding toroidale.
+
+Prossimo passo concreto
+Il prossimo passo è cercare, tra i grafi near-planar cubici di Mohar, uno in cui l’arco planarizzante 
+𝑥
+𝑦
+xy sia trivial in qualche embedding toroidale.
+
+Se lo troviamo, la wedge sum con un altro grafo di genere 
+1
+1 produce subito un controesempio alla congettura forte. Se non lo troviamo, la congettura forte sopravvive in questa classe e possiamo provare a dimostrarla prima per grafi near-planar, poi in generale.

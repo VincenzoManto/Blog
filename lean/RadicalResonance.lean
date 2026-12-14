@@ -626,3 +626,219 @@ theorem theorem10_Ft_family {t : ℕ} (ht : 2 ≤ t) (S : Finset ℕ)
   have ht2 : t + 2 ≤ 2 ^ t := two_pow_ge_add_two ht
   have hsplit : 2 ^ t - 2 = t + (2 ^ t - t - 2) := by omega
   rw [hsplit, pow_add]
+
+/-! ## §5.0  Teorema 14 (structure theorem: core powerful arbitrario) -/
+
+/-- Generalizzazione di `rad_and_numDivisors_prod_primes` a potenze di primi
+    arbitrarie: per un insieme finito T di primi distinti, ciascuno con
+    esponente `a p ≥ 1`, rad e numDivisors del prodotto delle potenze
+    sono quelli attesi. -/
+lemma rad_and_numDivisors_prod_prime_powers {T : Finset ℕ} (a : ℕ → ℕ)
+    (hT : ∀ p ∈ T, p.Prime) (ha : ∀ p ∈ T, 1 ≤ a p) :
+    rad (∏ p ∈ T, p ^ a p) = ∏ p ∈ T, p ∧
+    numDivisors (∏ p ∈ T, p ^ a p) = ∏ p ∈ T, (a p + 1) := by
+  classical
+  induction T using Finset.induction_on with
+  | empty => simp [rad, numDivisors]
+  | @insert p T' hpT' ih =>
+    have hp : p.Prime := hT p (Finset.mem_insert_self p T')
+    have hT' : ∀ x ∈ T', x.Prime := fun x hx => hT x (Finset.mem_insert_of_mem hx)
+    have ha' : ∀ x ∈ T', 1 ≤ a x := fun x hx => ha x (Finset.mem_insert_of_mem hx)
+    obtain ⟨ihrad, ihnum⟩ := ih hT' ha'
+    have hap : 1 ≤ a p := ha p (Finset.mem_insert_self p T')
+    have hane : a p ≠ 0 := by omega
+    have hprodne : (∏ x ∈ T', x ^ a x) ≠ 0 :=
+      Finset.prod_ne_zero_iff.mpr fun x hx => pow_ne_zero _ (hT' x hx).pos.ne'
+    have hqcop : Nat.Coprime (p ^ a p) (∏ x ∈ T', x ^ a x) := by
+      apply Nat.Coprime.pow_left
+      rw [hp.coprime_iff_not_dvd]
+      intro hdvd
+      have hex : ∃ x ∈ T', p ∣ x ^ a x := hp.prime.exists_mem_finset_dvd hdvd
+      obtain ⟨x, hx, hpx⟩ := hex
+      have hxp : x.Prime := hT' x hx
+      have hpdvdx : p ∣ x := hp.prime.dvd_of_dvd_pow hpx
+      have hpx' : p = x := (Nat.prime_dvd_prime_iff_eq hp hxp).mp hpdvdx
+      exact hpT' (hpx' ▸ hx)
+    have hpane : p ^ a p ≠ 0 := pow_ne_zero _ hp.pos.ne'
+    rw [Finset.prod_insert hpT', Finset.prod_insert hpT']
+    constructor
+    · rw [rad_mul_coprime hpane hprodne hqcop, rad_prime_pow hp hane, ihrad]
+    · rw [numDivisors_mul_coprime hpane hprodne hqcop, numDivisors_prime_pow hp hane, ihnum]
+
+/-- Teorema 14 (structure theorem for $d$-resonant integers): sia $T$ un insieme
+    finito di primi distinti con esponenti $a_p \ge 1$ (il core powerful, se ogni
+    $a_p \ge 2$, ma qui basta $\ge 1$) e $S$ un insieme finito di primi disgiunto da
+    $T$ (la parte squarefree coprimaria). Allora
+    $n = \prod_{p\in T} p^{a_p} \cdot \prod_{q\in S} q$ è $d$-resonant se e solo se
+    $\prod_{p\in T} p^{a_p} = \big(\prod_{p\in T} p\big) \big(\prod_{p\in T}(a_p+1)\big) 2^{|S|}$,
+    cioè se e solo se $\prod_{p\in T} p^{a_p-1} = \big(\prod_{p\in T}(a_p+1)\big) 2^{|S|}$.
+    Questo generalizza il Teorema 10 (caso $|T|=1$) a un core con più primi, e
+    riduce interamente la classificazione dei $d$-resonant integers alla
+    classificazione dei core $\prod p^{a_p}$ per cui il rapporto
+    $\prod p^{a_p-1}/(a_p+1)$ è una potenza di $2$. -/
+theorem theorem14_structure {T S : Finset ℕ} (a : ℕ → ℕ)
+    (hT : ∀ p ∈ T, p.Prime) (ha : ∀ p ∈ T, 1 ≤ a p)
+    (hS : ∀ q ∈ S, q.Prime) (hdisj : Disjoint T S) :
+    (∏ p ∈ T, p ^ a p) * (∏ q ∈ S, q) =
+      rad ((∏ p ∈ T, p ^ a p) * (∏ q ∈ S, q)) *
+        numDivisors ((∏ p ∈ T, p ^ a p) * (∏ q ∈ S, q)) ↔
+    ∏ p ∈ T, p ^ a p = (∏ p ∈ T, p) * (∏ p ∈ T, (a p + 1)) * 2 ^ S.card := by
+  classical
+  set C := ∏ p ∈ T, p ^ a p with hCdef
+  set s := ∏ q ∈ S, q with hsdef
+  have hCne : C ≠ 0 := Finset.prod_ne_zero_iff.mpr fun p hp => pow_ne_zero _ (hT p hp).pos.ne'
+  have hsne : s ≠ 0 := Finset.prod_ne_zero_iff.mpr fun q hq => (hS q hq).pos.ne'
+  have hspos : 0 < s := Nat.pos_of_ne_zero hsne
+  have hcop : Nat.Coprime C s := by
+    by_contra hcontra
+    have hgcdpos : 0 < Nat.gcd C s := Nat.gcd_pos_of_pos_left s (Nat.pos_of_ne_zero hCne)
+    have hgcdne1 : Nat.gcd C s ≠ 1 := hcontra
+    have hgcd2 : 2 ≤ Nat.gcd C s := by omega
+    obtain ⟨p, hp, hpdvd⟩ := Nat.exists_prime_and_dvd (by omega : Nat.gcd C s ≠ 1)
+    have hpC : p ∣ C := hpdvd.trans (Nat.gcd_dvd_left C s)
+    have hps : p ∣ s := hpdvd.trans (Nat.gcd_dvd_right C s)
+    have hpT : p ∈ T := by
+      rw [hCdef] at hpC
+      have hex : ∃ x ∈ T, p ∣ x ^ a x := hp.prime.exists_mem_finset_dvd hpC
+      obtain ⟨x, hx, hpx⟩ := hex
+      have hxp : x.Prime := hT x hx
+      have hpdvdx : p ∣ x := hp.prime.dvd_of_dvd_pow hpx
+      have : p = x := (Nat.prime_dvd_prime_iff_eq hp hxp).mp hpdvdx
+      exact this ▸ hx
+    have hpS : p ∈ S := by
+      rw [hsdef] at hps
+      have hex : ∃ x ∈ S, p ∣ x := hp.prime.exists_mem_finset_dvd hps
+      obtain ⟨x, hx, hpx⟩ := hex
+      have hxp : x.Prime := hS x hx
+      have : p = x := (Nat.prime_dvd_prime_iff_eq hp hxp).mp hpx
+      exact this ▸ hx
+    exact (Finset.disjoint_left.mp hdisj) hpT hpS
+  obtain ⟨hradC, hnumC⟩ := rad_and_numDivisors_prod_prime_powers a hT ha
+  obtain ⟨hradS, hnumS⟩ := rad_and_numDivisors_prod_primes hS
+  show C * s = rad (C * s) * numDivisors (C * s) ↔ _
+  rw [rad_mul_coprime hCne hsne hcop, numDivisors_mul_coprime hCne hsne hcop,
+      hradC, hnumC, hradS, hnumS]
+  constructor
+  · intro h
+    have h2 : C * s = ((∏ p ∈ T, p) * (∏ p ∈ T, (a p + 1)) * 2 ^ S.card) * s := by
+      rw [h]; ring
+    exact Nat.eq_of_mul_eq_mul_right hspos h2
+  · intro h
+    rw [h]; ring
+
+/-- Teorema 10 come caso particolare del Teorema 14 (|T| = 1). -/
+example {p a : ℕ} (hp : p.Prime) (ha : a ≠ 0) (S : Finset ℕ)
+    (hS : ∀ q ∈ S, q.Prime) (hSne : p ∉ S) (heq : p ^ (a - 1) = (a + 1) * 2 ^ S.card) :
+    (p ^ a * ∏ q ∈ S, q) = rad (p ^ a * ∏ q ∈ S, q) * numDivisors (p ^ a * ∏ q ∈ S, q) := by
+  have ha1 : 1 ≤ a := by omega
+  have hdisj : Disjoint ({p} : Finset ℕ) S := by
+    rw [Finset.disjoint_left]
+    intro x hx hxS
+    simp only [Finset.mem_singleton] at hx
+    exact hSne (hx ▸ hxS)
+  have := (theorem14_structure (fun _ => a) (T := {p}) (S := S)
+    (by intro q hq; simp only [Finset.mem_singleton] at hq; rwa [hq])
+    (by intro q hq; simp only [Finset.mem_singleton] at hq; rwa [hq])
+    hS hdisj).mpr (by
+      simp only [Finset.prod_singleton, Finset.card_singleton]
+      have hpow : p ^ a = p ^ (a - 1) * p := by rw [← pow_succ]; congr 1; omega
+      rw [hpow, heq]; ring)
+  simpa only [Finset.prod_singleton] using this
+
+/-! ## §8  Verifica dell'idea: risonanza vs. soglia di Kurlberg–Lagarias–Pomerance
+
+Kurlberg–Lagarias–Pomerance (densità degli insiemi product-free) mostrano che la densità
+`D(n)` di certi insiemi product-free è `< 1/2` non appena `ω(n/rad(n)) ≤ 5`, e che gli `n`
+con `ω(n/rad(n)) ≥ 6` hanno densità ≈ `1.56e-8`. L'idea da testare: la condizione di
+risonanza vincola `n/rad(n)`, quindi ci si può chiedere se può mai forzare
+`ω(n/rad(n)) ≥ 6`. Per ogni `n` prodotto come nel Teorema 14 (core su `T`, parte
+squarefree su `S` disgiunta), il kernel `n/rad(n)` è esattamente `∏_{p∈T} p^(a_p - 1)`,
+i cui fattori primi stanno tutti in `T` — quindi `ω(n/rad(n)) ≤ |T|` *indipendentemente*
+dagli esponenti o dalla scelta di `S`. La soglia KLP di 6 primi nel kernel non è dunque mai
+raggiunta da nessuna delle famiglie di questo paper, il cui core ha sempre `|T| ≤ 2`
+primi (un primo singolo per il Teorema 10/famiglie `F_t`, al più due componendo con i
+blocchi standalone `8, 9` del Teorema 11): la connessione è reale ma banale per questa
+classe, non una scoperta nuova. -/
+
+/-- Il kernel `n/rad(n)` di un `n` costruito come nel Teorema 14 è esattamente il prodotto
+    delle potenze decrementate sul core `T`; la parte squarefree `S` si cancella
+    interamente. -/
+lemma kernel_eq_core_pred {T S : Finset ℕ} (a : ℕ → ℕ)
+    (hT : ∀ p ∈ T, p.Prime) (ha : ∀ p ∈ T, 1 ≤ a p)
+    (hS : ∀ q ∈ S, q.Prime) (hdisj : Disjoint T S) :
+    ((∏ p ∈ T, p ^ a p) * (∏ q ∈ S, q)) /
+        rad ((∏ p ∈ T, p ^ a p) * (∏ q ∈ S, q)) = ∏ p ∈ T, p ^ (a p - 1) := by
+  classical
+  set C := ∏ p ∈ T, p ^ a p with hCdef
+  set s := ∏ q ∈ S, q with hsdef
+  have hCne : C ≠ 0 := Finset.prod_ne_zero_iff.mpr fun p hp => pow_ne_zero _ (hT p hp).pos.ne'
+  have hsne : s ≠ 0 := Finset.prod_ne_zero_iff.mpr fun q hq => (hS q hq).pos.ne'
+  have hcop : Nat.Coprime C s := by
+    by_contra hcontra
+    obtain ⟨p, hp, hpdvd⟩ := Nat.exists_prime_and_dvd (hcontra : Nat.gcd C s ≠ 1)
+    have hpC : p ∣ C := hpdvd.trans (Nat.gcd_dvd_left C s)
+    have hps : p ∣ s := hpdvd.trans (Nat.gcd_dvd_right C s)
+    have hpT : p ∈ T := by
+      rw [hCdef] at hpC
+      obtain ⟨x, hx, hpx⟩ := hp.prime.exists_mem_finset_dvd hpC
+      have hxp : x.Prime := hT x hx
+      have : p = x := (Nat.prime_dvd_prime_iff_eq hp hxp).mp (hp.prime.dvd_of_dvd_pow hpx)
+      exact this ▸ hx
+    have hpS : p ∈ S := by
+      rw [hsdef] at hps
+      obtain ⟨x, hx, hpx⟩ := hp.prime.exists_mem_finset_dvd hps
+      have hxp : x.Prime := hS x hx
+      have : p = x := (Nat.prime_dvd_prime_iff_eq hp hxp).mp hpx
+      exact this ▸ hx
+    exact (Finset.disjoint_left.mp hdisj) hpT hpS
+  obtain ⟨hradC, _⟩ := rad_and_numDivisors_prod_prime_powers a hT ha
+  obtain ⟨hradS, _⟩ := rad_and_numDivisors_prod_primes hS
+  rw [rad_mul_coprime hCne hsne hcop, hradC, hradS, hCdef]
+  have hCfac : C = (∏ p ∈ T, p ^ (a p - 1)) * (∏ p ∈ T, p) := by
+    rw [hCdef, ← Finset.prod_mul_distrib]
+    apply Finset.prod_congr rfl
+    intro p hp
+    have hap := ha p hp
+    rw [← pow_succ]
+    congr 1
+    omega
+  rw [show (∏ p ∈ T, p ^ a p) * s = (∏ p ∈ T, p ^ (a p - 1)) * (∏ p ∈ T, p) * s from
+    by rw [← hCfac]]
+  rw [mul_assoc, Nat.mul_div_cancel_left _
+    (Finset.prod_pos fun p hp => (hT p hp).pos)]
+
+/-- Test formale dell'idea: `ω(n/rad(n)) ≤ |T|` per ogni `n` costruito come nel
+    Teorema 14. In particolare, se il core ha al più 5 primi distinti, la soglia
+    di Kurlberg–Lagarias–Pomerance `ω(n/rad(n)) ≤ 5` (che implica `D(n) < 1/2`) è
+    automaticamente soddisfatta, qualunque sia la parte squarefree `S`. -/
+theorem smallOmega_kernel_le_core_card {T S : Finset ℕ} (a : ℕ → ℕ)
+    (hT : ∀ p ∈ T, p.Prime) (ha : ∀ p ∈ T, 1 ≤ a p)
+    (hS : ∀ q ∈ S, q.Prime) (hdisj : Disjoint T S) :
+    smallOmega (((∏ p ∈ T, p ^ a p) * (∏ q ∈ S, q)) /
+        rad ((∏ p ∈ T, p ^ a p) * (∏ q ∈ S, q))) ≤ T.card := by
+  rw [kernel_eq_core_pred a hT ha hS hdisj]
+  unfold smallOmega
+  have hsub : (∏ p ∈ T, p ^ (a p - 1)).primeFactors ⊆ T := by
+    intro q hq
+    have hqne : (∏ p ∈ T, p ^ (a p - 1)) ≠ 0 :=
+      Finset.prod_ne_zero_iff.mpr fun p hp => pow_ne_zero _ (hT p hp).pos.ne'
+    have hqp : q.Prime := Nat.prime_of_mem_primeFactors hq
+    have hqdvd : q ∣ ∏ p ∈ T, p ^ (a p - 1) := Nat.dvd_of_mem_primeFactors hq
+    obtain ⟨x, hx, hqx⟩ := hqp.prime.exists_mem_finset_dvd hqdvd
+    have hxp : x.Prime := hT x hx
+    have : q = x := (Nat.prime_dvd_prime_iff_eq hqp hxp).mp (hqp.prime.dvd_of_dvd_pow hqx)
+    exact this ▸ hx
+  exact le_trans (Finset.card_le_card hsub) le_rfl
+
+/-- Verifica numerica su esempi espliciti del paper: il kernel resta sempre con
+    `ω(n/rad(n)) ≤ 2`, ben sotto la soglia KLP di 5/6, per 72 (= 8·9, i due blocchi
+    standalone) e per un membro di `F_3` composto con il blocco 9. -/
+example : smallOmega (72 / rad 72) ≤ 2 := by native_decide
+example : smallOmega ((2 ^ 7 * 5 * 7 * 11) / rad (2 ^ 7 * 5 * 7 * 11)) ≤ 2 := by native_decide
+example : smallOmega ((9 * (2 ^ 7 * 5 * 7 * 11)) / rad (9 * (2 ^ 7 * 5 * 7 * 11))) ≤ 2 := by
+  native_decide
+/-- Ω(n)/ω(n/rad(n)) resta lontanissimo dalla soglia di 6 anche sulla famiglia `F_4`
+    (il più grande core esplicito del paper, esponente `2^4 - 1 = 15`): il kernel ha
+    un solo fattore primo (`2`), qualunque sia il numero di primi dispari liberi. -/
+example : smallOmega ((2 ^ 15 * 3 * 5 * 7 * 11 * 13 * 17 * 19 * 23 * 29 * 31) /
+    rad (2 ^ 15 * 3 * 5 * 7 * 11 * 13 * 17 * 19 * 23 * 29 * 31)) = 1 := by native_decide

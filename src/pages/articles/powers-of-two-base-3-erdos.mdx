@@ -1,0 +1,118 @@
+---
+layout: '../../layouts/PaperLayout.astro'
+title: "Powers of two in base 3: a formal attack on an Erdős conjecture, and where it stops"
+author: "Vincenzo Manto"
+date: "2026-11-23"
+abstract: >
+  Erdős conjectured that for every n > 8 the base-3 expansion of 2^n contains the digit 2. The problem is open and this post does not solve it. I formalize in Lean 4 the reductions that are available: parity, a reformulation through base-4 repunits, a count of exceptional exponents of order N^(log_3 2), and a rigidity result for multiplication by 4 (no x > 0 has x, 4x and 16x all free of the digit 2). All of these methods stop at the same point, which the post describes.
+keywords:
+  - math
+  - Number Theory
+  - Erdős problems
+  - Digits
+  - Lean 4
+  - Formal verification
+---
+
+# Powers of two in base 3: a formal attack on an Erdős conjecture, and where it stops
+
+## 1. The conjecture
+
+Write $2^n$ in base 3. For $n = 0, 2, 8$ the digits are all $0$ or $1$:
+
+$$1 = 1_3, \qquad 4 = 11_3, \qquad 256 = 100111_3.$$
+
+Erdős conjectured that these are the only cases: for every $n > 8$ the expansion of $2^n$ contains a $2$. Equivalently, $2^n$ is a sum of distinct powers of 3 only for $n \in \{0, 2, 8\}$.
+
+The conjecture is open. Saye ([arXiv:2202.13256](https://arxiv.org/abs/2202.13256)) checked it for all $n \le 2 \cdot 3^{45} \approx 5.9 \cdot 10^{21}$ by building the trailing digits recursively. Lagarias ([Ternary expansions of powers of 2](https://arxiv.org/abs/math/0512006)) studies the real-variable analogue, shows that the corresponding set has Hausdorff dimension $\log_3 2 \approx 0.631$, and relates the question to Furstenberg-type problems. A heuristic suggests only finitely many exceptions: $2^n$ has about $0.63\,n$ ternary digits, and if each avoided the digit 2 independently with probability $2/3$, the chance of avoiding it everywhere would be about $(2/3)^{0.63 n}$, which is summable. That is only a heuristic, and no proof is known. Erdős is reported to have said that there was no method available to attack it.
+
+This post records what I tried, with machine-checked proofs, and why it does not reach the conjecture. All code is in [p2b3.lean](https://github.com/VincenzoManto/Blog/blob/main/lean/p2b3.lean). The main theorem there is stated and left as `sorry` on purpose.
+
+## 2. What is proved
+
+Throughout, `NoTwo m` means that the base-3 expansion of $m$ has no digit equal to 2.
+
+### 2.1 Parity
+
+If $n$ is odd, then $2^n \equiv 2 \pmod 3$, so the last digit is 2. Any exceptional exponent is even.
+
+### 2.2 A base-4 repunit
+
+Let $R_s = (4^s - 1)/3 = 1 + 4 + \dots + 4^{s-1}$. Then $4^s = 3R_s + 1$, so the digits of $4^s$ are those of $R_s$ followed by a $1$. For even $n = 2s$:
+
+$$2^{n}\ \text{has no digit 2} \iff R_s\ \text{has no digit 2}.$$
+
+So the conjecture is equivalent to: for every $s > 4$, $R_s$ contains a 2. This restates the problem without advancing it. The same statement appears in a recent preprint of Idowu ([arXiv:2610.03789](https://arxiv.org/abs/2610.03789)), which states explicitly that it does not prove the conjecture.
+
+### 2.3 The 3-adic structure is exact
+
+By lifting the exponent, $4^{3^m} = 1 + 3^{m+1} t$ with $3 \nmid t$. Hence $4$ has order exactly $3^m$ modulo $3^{m+1}$, and the map
+
+$$s \longmapsto R_s \bmod 3^m$$
+
+is well defined on $\mathbb{Z}/3^m$ and injective, hence a bijection. In words: the last $m$ ternary digits of $R_s$ run through every residue exactly once as $s$ runs through a block of $3^m$ consecutive values. (Lean: `exact_val`, `order_four`, `R_periodic`, `R_inj`.)
+
+### 2.4 Counting exceptions
+
+Fix $N$ and $m$. In each block of $3^m$ consecutive values of $s$, the last $m$ digits of $R_s$ are distinct. If $R_s$ has no digit 2, those $m$ digits lie in $\{0,1\}^m$, a set of $2^m$ strings. Therefore each block contains at most $2^m$ exceptional $s$, and
+
+$$\#\{s < N : R_s \text{ has no digit } 2\} \le 2^m \left(\frac{N}{3^m} + 1\right).$$
+
+Choosing $3^m \le N < 3^{m+1}$ gives a bound of order $2^m \approx N^{\log_3 2} \approx N^{0.63}$. So exceptional exponents have density zero. This is true, formalized (`count_bound`), and far weaker than finiteness.
+
+### 2.5 Rigidity of multiplication by 4
+
+Multiplying by 4 acts on ternary digits as a transducer with a carry. This produced the only structural result in the post.
+
+**Theorem.** For every $x > 0$, at least one of $x$, $4x$, $16x$ contains the digit 2 in base 3.
+
+*Proof.* Write $x \equiv r \pmod 3$. If $x$ has no 2, then $r \in \{0, 1\}$.
+
+If $r = 0$, then $x = 3z$, and $x, 4x, 16x$ have the same digits as $z, 4z, 16z$ with a $0$ appended. Induct on $z < x$.
+
+If $r = 1$, then $x = 3a + 1$ and
+
+$$4x = 3(4a+1) + 1, \qquad 16x = 3(16a+5) + 1.$$
+
+Since the last digit of each of $x, 4x, 16x$ is $1$, all three have no 2 only if $a$, $4a+1$ and $16a+5$ have no 2. But modulo 3:
+
+* if $a \equiv 0$, then $16a + 5 \equiv 2$;
+* if $a \equiv 1$, then $4a + 1 \equiv 2$;
+* if $a \equiv 2$, then $a \equiv 2$.
+
+In each case one of them ends in 2. $\square$
+
+**Corollary.** For no $n$ are $2^n$, $2^{n+2}$ and $2^{n+4}$ all free of the digit 2. (Lean: `no_triple`, `no_three_consecutive_even`.)
+
+A numerical check agrees: among all numbers with up to 20 ternary digits in $\{0,1\}$, those for which both $x$ and $4x$ avoid the digit 2 are exactly the ones with no two adjacent 1s (counts $144, 987, 6765, 17711$, ratio converging to the golden ratio), and requiring $16x$ as well leaves only $x = 0$.
+
+## 3. Numerical observations
+
+For $n \le 20000$ the only exceptions are $0, 2, 8$. For every $9 \le n \le 20000$, a digit 2 appears within the first 12 digits from one of the two ends; the worst case is $n = 11510$, where the first 2 is at position 10.
+
+This does not suggest that a bounded window suffices. If digits behaved randomly, the chance that both the first $K$ and last $K$ digits avoid 2 is about $(2/3)^{2K}$. Over $N$ values of $n$ some will survive any fixed $K$ once $N(2/3)^{2K} \gtrsim 1$, so the window must grow like $\log N$. Any proof must therefore control the middle digits, of which there are exponentially many.
+
+## 4. Why this does not reach the conjecture
+
+* The low digits are controlled by the period of $2^n$ modulo $3^k$, but only while $3^k \lesssim n$, that is for $O(\log n)$ digits (Section 2.4).
+* The high digits are controlled by how $n \log_3 2$ is distributed modulo 1, using Baker-type bounds on the irrationality measure of $\log_3 2$. This again covers $O(\log n)$ digits.
+* Most digits are in the middle. Controlling $m \gg \log N$ of them would require showing that a segment of length about $m = \log_3 q$ of the orbit of 4 modulo $q = 3^m$ does not concentrate on a Cantor set. The known exponential-sum estimates over multiplicative subgroups (Korobov, Bourgain–Glibichuk–Konyagin, Bourgain–Chang) need orbit segments of size at least $q^\delta$, and here the segment has length $\log q$. This is my reading of the situation, not a published obstruction.
+* The rigidity theorem of Section 2.5 excludes long chains of exponents. The conjecture concerns a single exponent, and nothing forces one exceptional $n$ to produce a neighbouring one.
+* Lagarias's Conjecture E says every finite digit pattern occurs in $2^n$ for $n$ large. For the pattern "2" this is the conjecture itself, so it gives no conditional route.
+
+## 5. Formal verification in Lean 4
+
+[p2b3.lean](https://github.com/VincenzoManto/Blog/blob/main/lean/p2b3.lean) contains:
+
+* the recursive characterization of digits (`noTwo_iff`);
+* periodicity of $2^n$ modulo $3^k$ (`pow_two_periodic`);
+* parity (`not_noTwo_of_odd`) and the repunit reduction (`erdos_of_repunit`);
+* the exact 3-adic order of 4 and the bijection $s \mapsto R_s \bmod 3^m$ (`order_four`, `R_inj`);
+* the counting bound (`count_bound`);
+* the rigidity theorem (`no_triple`, `no_three_consecutive_even`).
+
+The statement of the conjecture, `erdos_powers_of_two_base3`, is left with `sorry`. The file declares no axioms, so that `sorry` is the only gap.
+
+## 6. Where this leaves the problem
+
+Every result above uses residues, orders and carries at scale $O(\log n)$, and yields density-zero or chain-exclusion statements. A proof of the conjecture would need a new idea about the middle digits.

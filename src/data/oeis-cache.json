@@ -75,6 +75,53 @@
     "created": "2026-06-27T00:28:15-04:00"
   },
   {
+    "number": 400485,
+    "data": "1,3,3,7,6,6,13,21,15,25,18,15,14,14,29,45,31,49,34,27,24,23,23,47,36,31,29,57,43,73,52,42,75,109,72,54,91,129,84,62,103,145,94,69,57,103,75,123,86,68,119,171,112,83,69,125,91,149,104,82,143,205,134",
+    "name": "a(1) = 1; for n > 1: if a(n-1) + n is odd, a(n) = a(n-1) + n else a(n) = (a(n-1) + n)/2.",
+    "comment": [
+      "Consecutive terms repeat when a(n-1) = n and such pairs occur for n = 3, 6, 14, 23, 211, 793, 8190, 8208. The next pair is at n = 62906549.",
+      "The value of a(n)/n appears to be bound between 1 and approximately 3.66. This range is also observed for sequences when a(1) is seeded with integers > 1 (except for initial terms)."
+    ],
+    "link": [
+      "James C. McMahon, <a href=\"/A400485/b400485.txt\">Table of n, a(n) for n = 1..10000</a>",
+      "Vincenzo Manto, <a href=\"/A400485/a400485.png\">a(n) vs n and phase of a(n) graphs</a>"
+    ],
+    "formula": [
+      "Repeating values: when a(n-1) = n, a(n-1) + n = 2n (even), therefore, a(n) = 2n/2 = n. Additionally, when a(n-2) = n + 1, a(n-2) + (n-1) = 2n (even), therefore a(n - 1) = 2n/2 = n."
+    ],
+    "example": [
+      "For n = 2: a(n-1) + n = 1 + 2 = 3 (odd), so a(2) = 3.",
+      "For n = 3: a(n-1) + n = 3 + 3 = 6 (even), so a(3) = 6/2 = 3."
+    ],
+    "mathematica": [
+      "s={1}; Do[If[OddQ[s[[-1]]+n],AppendTo[s,s[[-1]]+n],AppendTo[s,(s[[-1]]+n)/2]],{n,2,63}];s"
+    ],
+    "program": [
+      "(Python)",
+      "def generate_sequence(size, a1=1):",
+      "  a = [0] * (size + 1)",
+      "  a[1] = a1",
+      "  for n in range(2, size + 1):",
+      "    val = a[n - 1] + n",
+      "    if val % 2 != 0:",
+      "      a[n] = val",
+      "    else:",
+      "      a[n] = val // 2",
+      "  return a[1:]",
+      "print(generate_sequence(63))"
+    ],
+    "xref": [
+      "Cf. A006370."
+    ],
+    "keyword": "nonn,easy",
+    "offset": "1,2",
+    "author": "_James C. McMahon_ and _Vincenzo Manto_, Sep 27 2026",
+    "references": 4,
+    "revision": 19,
+    "time": "2026-10-11T20:21:07-04:00",
+    "created": "2026-10-11T20:21:07-04:00"
+  },
+  {
     "number": 397067,
     "data": "2,5,11,17,41,59,67,127,157,211,277,307,331,347,367,389,401,607,653,907,967,977,1153,1297,1567,1669,1697,1801,1873,2027,2221,2417,2659,2731,2749,2927,2963,3037,3517,3581,3593,3929,4007,4159,4217,4229,4339,4441",
     "name": "Primes prime(k) such that the sum of the k primes beginning with prime(k) is prime.",
@@ -253,53 +300,6 @@
     "revision": 7,
     "time": "2026-07-22T22:41:42-04:00",
     "created": "2026-07-22T22:41:42-04:00"
-  },
-  {
-    "number": 400485,
-    "data": "1,3,3,7,6,6,13,21,15,25,18,15,14,14,29,45,31,49,34,27,24,23,23,47,36,31,29,57,43,73,52,42,75,109,72,54,91,129,84,62,103,145,94,69,57,103,75,123,86,68,119,171,112,83,69,125,91,149,104,82,143,205,134",
-    "name": "a(1) = 1; for n > 1: if a(n-1) + n is odd, a(n) = a(n-1) + n else a(n) = (a(n-1) + n)/2.",
-    "comment": [
-      "Consecutive terms repeat when a(n-1) = n and such pairs occur for n = 3, 6, 14, 23, 211, 793, 8190, 8208. The next pair is at n = 62906549.",
-      "The value of a(n)/n appears to be bound between 1 and approximately 3.66. This range is also observed for sequences when a(1) is seeded with integers > 1 (except for initial terms)."
-    ],
-    "link": [
-      "James C. McMahon, <a href=\"/A400485/b400485.txt\">Table of n, a(n) for n = 1..10000</a>",
-      "Vincenzo Manto, <a href=\"/A400485/a400485.png\">a(n) vs n and phase of a(n) graphs</a>"
-    ],
-    "formula": [
-      "Repeating values: when a(n-1) = n, a(n-1) + n = 2n (even), therefore, a(n) = 2n/2 = n. Additionally, when a(n-2) = n + 1, a(n-2) + (n-1) = 2n (even), therefore a(n - 1) = 2n/2 = n."
-    ],
-    "example": [
-      "For n = 2: a(n-1) + n = 1 + 2 = 3 (odd), so a(2) = 3.",
-      "For n = 3: a(n-1) + n = 3 + 3 = 6 (even), so a(3) = 6/2 = 3."
-    ],
-    "mathematica": [
-      "s={1}; Do[If[OddQ[s[[-1]]+n],AppendTo[s,s[[-1]]+n],AppendTo[s,(s[[-1]]+n)/2]],{n,2,63}];s"
-    ],
-    "program": [
-      "(Python)",
-      "def generate_sequence(size, a1=1):",
-      "  a = [0] * (size + 1)",
-      "  a[1] = a1",
-      "  for n in range(2, size + 1):",
-      "    val = a[n - 1] + n",
-      "    if val % 2 != 0:",
-      "      a[n] = val",
-      "    else:",
-      "      a[n] = val // 2",
-      "  return a[1:]",
-      "print(generate_sequence(63))"
-    ],
-    "xref": [
-      "Cf. A006370."
-    ],
-    "keyword": "nonn,easy",
-    "offset": "1,2",
-    "author": "_James C. McMahon_ and _Vincenzo Manto_, Sep 27 2026",
-    "references": 3,
-    "revision": 19,
-    "time": "2026-10-11T20:21:07-04:00",
-    "created": "2026-10-11T20:21:07-04:00"
   },
   {
     "number": 393803,
@@ -1358,13 +1358,59 @@
     "xref": [
       "Cf. A400113, A400485, A006370."
     ],
-    "keyword": "nonn,easy,new",
+    "keyword": "nonn,easy",
     "offset": "1,2",
     "author": "_Vincenzo Manto_ and _James C. McMahon_, Nov 01 2026",
     "references": 1,
     "revision": 14,
     "time": "2026-11-12T16:27:59-05:00",
     "created": "2026-11-12T16:27:59-05:00"
+  },
+  {
+    "number": 402346,
+    "data": "1,4,2,1,12,6,3,22,11,40,20,10,5,48,24,12,6,3,70,35,108,54,27,116,58,29,132,66,33,146,73,204,102,51,200,100,50,25,192,96,48,24,12,6,3,202,101,324,162,81,314,157,398,199,456,228,114,57,334,167,450,225",
+    "name": "a(1) = 1; for n > 1: if a(n-1) is even, a(n) = a(n-1)/2 else a(n) = a(n-1) + prime(n).",
+    "comment": [
+      "Every odd term is immediately followed by an even term as adding the A000040(n) to an odd value always yields an even result."
+    ],
+    "link": [
+      "Vincenzo Manto, <a href=\"/A402346/b402346.txt\">Table of n, a(n) for n = 1..10000</a>",
+      "Vincenzo Manto, <a href=\"/A402346/a402346.png\">a(n) vs n and phase of a(n) graphs</a>"
+    ],
+    "example": [
+      "For n = 2: a(1) is odd (1), so a(2) = 1 + A000040(1) = 4.",
+      "For n = 3: a(2) is even (4), so a(3) = 4 / 2 = 2.",
+      "For n = 4: a(3) is even (2), so a(4) = 2 / 2 = 1.",
+      "For n = 5: a(4) is odd (1), so a(5) = 1 + A000040(5) = 12."
+    ],
+    "mathematica": [
+      "s={1};Do[If[EvenQ[s[[-1]]],AppendTo[s,s[[-1]]/2],AppendTo[s,s[[-1]]+Prime[n]]],{n,2,62}];s"
+    ],
+    "program": [
+      "(Python)",
+      "from sympy import prime",
+      "def generate_sequence(size, a1=1):",
+      "  a = [0] * (size + 1)",
+      "  a[1] = a1",
+      "  for n in range(2, size + 1):",
+      "    prev = a[n - 1]",
+      "    if prev % 2 != 0:",
+      "      a[n] = prev + prime(n)",
+      "    else:",
+      "      a[n] = int(prev / 2)",
+      "  return a[1:]",
+      "print(generate_sequence(62))"
+    ],
+    "xref": [
+      "Cf. A000040, A350877, A400485."
+    ],
+    "keyword": "nonn,less",
+    "offset": "1,2",
+    "author": "_Vincenzo Manto_ and _James C. McMahon_, Nov 17 2026",
+    "references": 1,
+    "revision": 13,
+    "time": "2026-11-26T20:42:23-05:00",
+    "created": "2026-11-26T20:42:23-05:00"
   },
   {
     "number": 394504,
@@ -1532,5 +1578,51 @@
     "revision": 17,
     "time": "2026-08-26T09:43:54-04:00",
     "created": "2026-08-20T17:48:14-04:00"
+  },
+  {
+    "number": 402858,
+    "data": "1,1,3,1,2,3,6,10,3,2,11,11,8,10,107,10,12,3,91,21,7,11,115,57,13,8,4,10,70,144,22,15,11,57,13,57,5,93,8,21,40,104,34,11,144,115,9,57,6,16,12,71,46,84,60,10,93,70,29,281,18,22,7,33,225,11",
+    "name": "Smallest k >= 1 such that the sum of the first k composite numbers is divisible by n.",
+    "comment": [
+      "The sum S(k) of the first k composite numbers is obtained by subtracting 1 and the sum of primes <= c(k) from the c(k)-th triangular number, where c(k) = A002808(k)."
+    ],
+    "link": [
+      "Vincenzo Manto, <a href=\"/A402858/b402858.txt\">Table of n, a(n) for n = 1..9999</a>",
+      "Vincenzo Manto, <a href=\"/A402858/a402858.png\">a(n) vs n and phase of a(n) graphs</a>"
+    ],
+    "formula": [
+      "a(n) = min { k >= 1 : A053767(k) == 0 (mod n) }.",
+      "Equivalently a(n) = min { k >= 1 : S(k) == 0 (mod n) } where S(k) is the sum of the first k composite numbers."
+    ],
+    "example": [
+      "For n=1, S(1) = 4 = 0 (mod 1) so a(1) = 1.",
+      "For n=3, S(1) = 4, S(2) = 10, S(3) = 18 = 0 (mod 3) so a(3) = 3.",
+      "For n=5, S(1) = 4, S(2) = 10 = 0 (mod 5) so a(5) = 2.",
+      "For n=6, S(1) = 4, S(2) = 10, S(3) = 18 = 0 (mod 6) so a(6) = 3."
+    ],
+    "program": [
+      "(Python)",
+      "from sympy import isprime",
+      "def a(n):",
+      "    k, s, x = 0, 0, 4",
+      "    while True:",
+      "        if not isprime(x):",
+      "            k += 1",
+      "            s += x",
+      "            if s % n == 0:",
+      "                return k",
+      "        x += 1",
+      "print([a(n) for n in range(1, 67)])"
+    ],
+    "xref": [
+      "Cf. A000040, A000217, A053050, A002808, A074122, A053767."
+    ],
+    "keyword": "nonn,new",
+    "offset": "1,3",
+    "author": "_Vincenzo Manto_, Nov 28 2026",
+    "references": 0,
+    "revision": 10,
+    "time": "2026-12-13T21:53:22-05:00",
+    "created": "2026-12-13T21:53:22-05:00"
   }
 ]
